@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gym Staff Login - FitFlow</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Poppins", sans-serif;
+        }
+        
+        body {
+            background-color: #c9d6ff;
+            background: linear-gradient(to right, #e2e2e2, #c9d6ff);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Back Button CSS */
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            font-size: 14px;
+            padding: 8px 16px;
+            border: 1px solid #ccc;
+            background-color: #f7f3f3;
+            color: #1f2937;
+            border-radius: 5px;
+            cursor: pointer;
+            z-index: 1000;
+        }
+
+        .back-btn:hover {
+            background-color: #e0e0e0;
+        }
+
+        .back-btn i {
+            margin-right: 5px;
+        }
+
+        /* Role Selection Screen */
+        .role-selection {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            flex-direction: column;
+        }
+
+        .role-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #2c3e50;
+        }
+
+        .role-subtitle {
+            font-size: 1.2rem;
+            text-align: center;
+            margin-bottom: 3rem;
+            color: #7f8c8d;
+        }
+
+        .role-cards {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .role-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            width: 300px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+
+        .role-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .role-card.manager {
+            border-color: #e74c3c;
+        }
+
+        .role-card.trainer {
+            border-color: #27ae60;
+        }
+
+        .role-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .role-card.manager .role-icon {
+            color: #e74c3c;
+        }
+
+        .role-card.trainer .role-icon {
+            color: #27ae60;
+        }
+
+        .role-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #2c3e50;
+        }
+
+        .role-description {
+            color: #7f8c8d;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .role-features {
+            list-style: none;
+            text-align: left;
+            margin-bottom: 1.5rem;
+        }
+
+        .role-features li {
+            padding: 0.25rem 0;
+            color: #2c3e50;
+            font-size: 0.9rem;
+        }
+
+        .role-features li:before {
+            content: "✓ ";
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        /* Login/Register Forms */
+        .container {
+            background: #fff;
+            width: 450px;
+            padding: 1.5rem;
+            margin: 50px auto;
+            border-radius: 10px;
+            box-shadow: 0 20px 35px rgba(0,0,1,0.9);
+            display: none;
+        }
+
+        .container.active {
+            display: block;
+        }
+        
+        form {
+            margin: 0 2rem;
+        }
+        
+        .form-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            padding: 1.3rem;
+            margin-bottom: 0.4rem;
+            color: #2c3e50;
+        }
+        
+        .role-badge {
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            text-align: center;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .role-badge.manager {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        .role-badge.trainer {
+            background: linear-gradient(135deg, #27ae60, #229954);
+        }
+        
+        input {
+            color: inherit;
+            width: 100%;
+            background-color: transparent;
+            border: none;
+            border-bottom: 1px solid #757575;
+            padding-left: 1.5rem;
+            font-size: 15px;
+        }
+        
+        .input-group {
+            padding: 1% 0;
+            position: relative;
+        }
+        
+        .input-group i {
+            position: absolute;
+            color: black;
+        }
+        
+        input:focus {
+            background-color: transparent;
+            outline: transparent;
+            border-bottom: 2px solid hsl(327,90%,28%);
+        }
+        
+        input::placeholder {
+            color: transparent;
+        }
+        
+        label {
+            color: #757575;
+            position: relative;
+            left: 1.2em;
+            top: -1.3em;
+            cursor: auto;
+            transition: 0.3s ease all;
+        }
+        
+        input:focus~label, input:not(:placeholder-shown)~label {
+            top: -3em;
+            color: hsl(327,90%,28%);
+            font-size: 15px;
+        }
+        
+        .recover {
+            text-align: right;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .recover a {
+            text-decoration: none;
+            color: rgb(125,125,235);
+        }
+        
+        .recover a:hover {
+            color: blue;
+            text-decoration: underline;
+        }
+        
+        button {
+            font-size: 1.1rem;
+            padding: 8px 0;
+            border-radius: 5px;
+            outline: none;
+            border: none;
+            width: 100%;
+            background: rgb(125,125,235);
+            color: white;
+            cursor: pointer;
+            transition: 0.9s;
+        }
+        
+        button:hover {
+            background: #07001f;
+        }
+        
+        .or {
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+            text-align: center;
+        }
+        
+        .icons {
+            text-align: center;
+        }
+        
+        .icons i {
+            color: rgb(125,125,235);
+            padding: 0.8rem 1.5rem;
+            border-radius: 10px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            border: 2px solid #dfe9f5;
+            margin: 0 15px;
+            transition: 1s;
+        }
+        
+        .icons i:hover {
+            background: #07001f;
+            font-size: 1.6rem;
+            border: 2px solid rgb(125,125,235);
+        }
+        
+        .links {
+            display: flex;
+            justify-content: space-around;
+            padding: 0 4rem;
+            margin-top: 0.9rem;
+            font-weight: bold;
+        }
+        
+        .switch-btn {
+            color: rgb(125,125,235);
+            border: none;
+            background-color: transparent;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .switch-btn:hover {
+            text-decoration: underline;
+            color: blue;
+        }
+        
+        .messageDiv {
+            background-color: hsl(327,90%,28%);
+            color: white;
+            padding: 10px 20px;
+            margin: 10px;
+            border-radius: 5px;
+            font-size: 1rem;
+            opacity: 0;
+            animation: fadeOut 7s forwards;
+        }
+
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        @media (max-width: 768px) {
+            .role-cards {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .role-card {
+                width: 280px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="back-btn" onclick="window.location.href='login_pge.html'">
+        <i class="fas fa-arrow-left"></i> Back
+    </button>
+    
+    <div class="role-selection" id="roleSelection">
+        <h1 class="role-title">Choose Your Role</h1>
+        <p class="role-subtitle">Select your position to access the appropriate dashboard</p>
+        
+        <div class="role-cards">
+            <div class="role-card manager" onclick="selectRole('manager')">
+                <div class="role-icon">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <div class="role-name">Gym Manager</div>
+                <div class="role-description">Manage gym operations, members, and staff</div>
+                <ul class="role-features">
+                    <li>Manage gym members and payments</li>
+                    <li>Track memberships and renewals</li>
+                    <li>Monitor gym crowd and capacity</li>
+                    <li>Staff attendance management</li>
+                </ul>
+            </div>
+            
+            <div class="role-card trainer" onclick="selectRole('trainer')">
+                <div class="role-icon">
+                    <i class="fas fa-dumbbell"></i>
+                </div>
+                <div class="role-name">Gym Trainer</div>
+                <div class="role-description">Train members and manage fitness programs</div>
+                <ul class="role-features">
+                    <li>Create personalized workout plans</li>
+                    <li>Track member progress</li>
+                    <li>Manage training schedules</li>
+                    <li>Provide nutrition guidance</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" id="managerSignup">
+        <h1 class="form-title">Manager Registration</h1>
+        <div class="role-badge manager">Manager Account</div>
+        <form>
+            <div id="managerSignUpMessage" class="messageDiv" style="display:none;"></div>
+            
+            <div class="input-group">
+                <i class="fas fa-user"></i>
+                <input type="text" id="managerFName" placeholder="First Name" required>
+                <label for="managerFName">First Name</label>
+            </div>
+            
+            <div class="input-group">
+                <i class="fas fa-user"></i>
+                <input type="text" id="managerLName" placeholder="Last Name" required>
+                <label for="managerLName">Last Name</label>
+            </div>
+            
+            <div class="input-group">
+                <i class="fas fa-building"></i>
+                <input type="text" id="managerGymName" placeholder="Gym Name" required>
+                <label for="managerGymName">Gym Name</label>
+            </div>
+            
+            <div class="input-group">
+                <i class="fas fa-map-marker-alt"></i>
+                <input type="text" id="managerGymAddress" placeholder="Gym Address" required>
+                <label for="managerGymAddress">Gym Address</label>
+            </div>
+            
+            <div class="input-group">
+                <i class="fas fa-phone"></i>
+                <input type="tel" id="managerPhone" placeholder="Phone Number" required>
+                <label for="managerPhone">Phone Number</label>
+            </div>
+            
+            <div class="input-group">
+                <i class="fas fa-envelope"></i>
+                <input type="email" id="managerEmail" placeholder="Email" required>
+                <label for="managerEmail">Email</label>
+            </div>
+            
+            <div class="input-group">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="managerPassword" placeholder="Password" required>
+                <label for="managerPassword">Password</label>
+            </div>
+            
+            <button type="button" class="btn" id="submitManagerSignUp">Register as Manager</button>
+        </form>
+        
+        <div class="links">
+            <p>Already Have Account?</p>
+            <button class="switch-btn" onclick="showForm('managerSignin')">Sign In</button>
+        </div>
+    </div>
+
+    <div class="container" id="managerSignin">
+        <h1 class="form-title">Manager Login</h1>
+        <div class="role-badge manager">Manager Account</div>
+        <form>
+            <div id="managerSignInMessage" class="messageDiv" style="display:none;"></div>
+            
+            <div class="input-group">
+                <i class="fas fa-envelope"></i>
+                <input type="email" id="managerLoginEmail" placeholder="Email" required>
+                <label for="managerLoginEmail">Email</label>
+            </div>
+            
+            <div class="input-group">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="managerLoginPassword" placeholder="Password" required>
+                <label for="managerLoginPassword">Password</label>
+            </div>
+            
+            <p class="recover">
+                <a href="#">Forget Password</a>
+            </p>
+            
+            <button type="button" class="btn" id="submitManagerSignIn">Sign In as Manager</button>
+        </form>
+        
+        <div class="links">
+            <p>Don't have account yet?</p>
+            <button class="switch-btn" onclick="showForm('managerSignup')">Sign Up</button>
+        </div>
+    </div>
+
+    <div class="container" id="trainerSignup">
+        <h1 class="form-title">Trainer Registration</h1>
+        <div class="role-badge trainer">Trainer Account</div>
+        <form>
+            <div id="trainerSignUpMessage" class="messageDiv" style="display:none;"></div>
+            
+            <div class="input-group">
+                <i class="fas fa-user"></i>
+                <input type="text" id="trainerFName" placeholder="First Name" required>
+                <label for="trainerFName">First Name</label>
+            </div>
+            
+            <div class="input-group">
+                <i class="fas fa-user"></i>
+                <input type="text" id="trainerLName" placeholder="Last Name" required>
+                <label for="trainerLName">Last Name</label>
+            </div>
+            
+            <div class="input-group">
+                <i class="fas fa-id-badge"></i>
+                <input type="text" id="trainerSpecialty" placeholder="Specialization" required>
+                <label for="trainerSpecialty">Specialization (e.g., Strength Training, Yoga)</label>
+            </div>
+            
+            <div class="input-group">
+                <i class="fas fa-calendar"></i>
+                <input type="number" id="trainerExperience" placeholder="Experience Years" min="0" required>
+                <label for="trainerExperience">Years of Experience</label>
+            </div>
+            
+            <div class="input-group">
+                <i class="fas fa-phone"></i>
+                <input type="tel" id="trainerPhone" placeholder="Phone Number" required>
+                <label for="trainerPhone">Phone Number</label>
+            </div>
+            
+            <div class="input-group">
+                <i class="fas fa-envelope"></i>
+                <input type="email" id="trainerEmail" placeholder="Email" required>
+                <label for="trainerEmail">Email</label>
+            </div>
+            
+            <div class="input-group">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="trainerPassword" placeholder="Password" required>
+                <label for="trainerPassword">Password</label>
+            </div>
+            
+            <button type="button" class="btn" id="submitTrainerSignUp">Register as Trainer</button>
+        </form>
+        
+        <div class="links">
+            <p>Already Have Account?</p>
+            <button class="switch-btn" onclick="showForm('trainerSignin')">Sign In</button>
+        </div>
+    </div>
+
+    <div class="container" id="trainerSignin">
+        <h1 class="form-title">Trainer Login</h1>
+        <div class="role-badge trainer">Trainer Account</div>
+        <form>
+            <div id="trainerSignInMessage" class="messageDiv" style="display:none;"></div>
+            
+            <div class="input-group">
+                <i class="fas fa-envelope"></i>
+                <input type="email" id="trainerLoginEmail" placeholder="Email" required>
+                <label for="trainerLoginEmail">Email</label>
+            </div>
+            
+            <div class="input-group">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="trainerLoginPassword" placeholder="Password" required>
+                <label for="trainerLoginPassword">Password</label>
+            </div>
+            
+            <p class="recover">
+                <a href="#">Forget Password</a>
+            </p>
+            
+            <button type="button" class="btn" id="submitTrainerSignIn">Sign In as Trainer</button>
+        </form>
+        
+        <div class="links">
+            <p>Don't have account yet?</p>
+            <button class="switch-btn" onclick="showForm('trainerSignup')">Sign Up</button>
+        </div>
+    </div>
+
+    <script>
+        let selectedRole = '';
+
+        function selectRole(role) {
+            selectedRole = role;
+            document.getElementById('roleSelection').style.display = 'none';
+            
+            if (role === 'manager') {
+                showForm('managerSignin');
+            } else if (role === 'trainer') {
+                showForm('trainerSignin');
+            }
+        }
+
+        function showForm(formId) {
+            // Hide all forms
+            document.querySelectorAll('.container').forEach(form => {
+                form.classList.remove('active');
+            });
+            
+            // Show selected form
+            document.getElementById(formId).classList.add('active');
+        }
+
+        function goBack() {
+            document.querySelectorAll('.container').forEach(form => {
+                form.classList.remove('active');
+            });
+            document.getElementById('roleSelection').style.display = 'flex';
+            selectedRole = '';
+        }
+
+        // Add event listeners for back to role selection
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                goBack();
+            }
+        });
+
+        // Make functions globally accessible for HTML onclick attributes
+        window.selectRole = selectRole;
+        window.showForm = showForm;
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
+        import { getFirestore, setDoc, doc, serverTimestamp, getDoc } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyB4Ry5uBQBlw7JxWQ7nMVwB1QCor0MMCBY",
+            authDomain: "fit-flow-80f47.firebaseapp.com",
+            projectId: "fit-flow-80f47",
+            storageBucket: "fit-flow-80f47.firebasestorage.app",
+            messagingSenderId: "287493119087",
+            appId: "1:287493119087:web:0c4b47aa5ff7de4bcf019a"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth();
+        const db = getFirestore();
+
+        // Generate unique ID for trainers
+        function generateTrainerId(userId) {
+            const year = new Date().getFullYear();
+            const shortId = userId.substring(0, 6).toUpperCase();
+            return `TR${year}${shortId}`;
+        }
+
+        function showMessage(message, divId) {
+            var messageDiv = document.getElementById(divId);
+            messageDiv.style.display = "block";
+            messageDiv.innerHTML = message;
+            messageDiv.style.opacity = 1;
+            setTimeout(function() {
+                messageDiv.style.opacity = 0;
+            }, 5000);
+        }
+
+        // Manager Sign Up Event Listener
+        const managerSignUp = document.getElementById('submitManagerSignUp');
+        managerSignUp.addEventListener('click', (event) => {
+            event.preventDefault();
+            const email = document.getElementById('managerEmail').value;
+            const password = document.getElementById('managerPassword').value;
+            const firstName = document.getElementById('managerFName').value;
+            const lastName = document.getElementById('managerLName').value;
+            const phoneNumber = document.getElementById('managerPhone').value;
+            const gymName = document.getElementById('managerGymName').value;
+            const gymAddress = document.getElementById('managerGymAddress').value;
+
+            // Validation
+            if (!phoneNumber || phoneNumber.trim() === '') {
+                showMessage('Please enter a valid phone number', 'managerSignUpMessage');
+                return;
+            }
+            
+            if (!gymName || gymName.trim() === '') {
+                showMessage('Please enter gym name', 'managerSignUpMessage');
+                return;
+            }
+            
+            if (!gymAddress || gymAddress.trim() === '') {
+                showMessage('Please enter gym address', 'managerSignUpMessage');
+                return;
+            }
+
+            createUserWithEmailAndPassword(auth, email, password)
+                .then((userCredential) => {
+                    const user = userCredential.user;
+                    const managerData = {
+                        email: email,
+                        firstName: firstName,
+                        lastName: lastName,
+                        phone: phoneNumber,
+                        gymName: gymName,
+                        gymAddress: gymAddress,
+                        role: "manager",
+                        joinDate: serverTimestamp(),
+                        createdAt: serverTimestamp(),
+                        isActive: true,
+                        gymCapacity: 120, // Default capacity
+                        memberCount: 0,
+                        // Manager specific fields
+                        managerLevel: "primary", // primary, assistant
+                        permissions: {
+                            canManageMembers: true,
+                            canManagePayments: true,
+                            canManageStaff: true,
+                            canViewReports: true,
+                            canUpdateCrowd: true
+                        }
+                    };
+                    
+                    showMessage('Manager Account Created Successfully! Redirecting...', 'managerSignUpMessage');
+                    
+                    // Store in 'managers' collection
+                    const docRef = doc(db, 'managers', user.uid);
+                    setDoc(docRef, managerData)
+                        .then(() => {
+                            localStorage.setItem('loggedInManagerId', user.uid);
+                            localStorage.setItem('userRole', 'manager');
+                            setTimeout(() => {
+                                window.location.href = "Manager_dashboard.html";
+                            }, 2000);
+                        })
+                        .catch((error) => {
+                            console.error("Error writing document", error);
+                            showMessage('Error saving manager data. Please try again.', 'managerSignUpMessage');
+                        });
+                })
+                .catch((error) => {
+                    const errorCode = error.code;
+                    if (errorCode === 'auth/email-already-in-use') {
+                        showMessage('Email already exists!', 'managerSignUpMessage');
+                    } else if (errorCode === 'auth/weak-password') {
+                        showMessage('Password should be at least 6 characters', 'managerSignUpMessage');
+                    } else if (errorCode === 'auth/invalid-email') {
+                        showMessage('Please enter a valid email address', 'managerSignUpMessage');
+                    } else {
+                        showMessage('Unable to create account: ' + error.message, 'managerSignUpMessage');
+                    }
+                });
+        });
+
+        // Manager Sign In Event Listener
+        const managerSignIn = document.getElementById('submitManagerSignIn');
+        managerSignIn.addEventListener('click', (event) => {
+            event.preventDefault();
+            const email = document.getElementById('managerLoginEmail').value;
+            const password = document.getElementById('managerLoginPassword').value;
+            
+            signInWithEmailAndPassword(auth, email, password)
+                .then((userCredential) => {
+                    const user = userCredential.user;
+                    
+                    // Check if user exists in managers collection
+                    const managerRef = doc(db, 'managers', user.uid);
+                    getDoc(managerRef)
+                        .then((docSnap) => {
+                            if (docSnap.exists()) {
+                                showMessage('Manager Signed In Successfully! Redirecting...', 'managerSignInMessage');
+                                localStorage.setItem('loggedInManagerId', user.uid);
+                                localStorage.setItem('userRole', 'manager');
+                                
+                                setTimeout(() => {
+                                    window.location.href = "Manager_dashboard.html";
+                                }, 1500);
+                            } else {
+                                // Check if this user is a trainer trying to access manager login
+                                const trainerRef = doc(db, 'trainers', user.uid);
+                                getDoc(trainerRef)
+                                    .then((trainerSnap) => {
+                                        if (trainerSnap.exists()) {
+                                            showMessage('Access denied. You are registered as a Trainer. Please use the Trainer login.', 'managerSignInMessage');
+                                        } else {
+                                            showMessage('Manager account not found. Please register first.', 'managerSignInMessage');
+                                        }
+                                    });
+                            }
+                        })
+                        .catch((error) => {
+                            console.error("Error checking manager document:", error);
+                            showMessage('Error verifying account. Please try again.', 'managerSignInMessage');
+                        });
+                })
+                .catch((error) => {
+                    const errorCode = error.code;
+                    if (errorCode === 'auth/invalid-credential') {
+                        showMessage('Incorrect Email or Password', 'managerSignInMessage');
+                    } else if (errorCode === 'auth/invalid-email') {
+                        showMessage('Invalid email format', 'managerSignInMessage');
+                    } else if (errorCode === 'auth/too-many-requests') {
+                        showMessage('Too many failed attempts. Please try again later.', 'managerSignInMessage');
+                    } else {
+                        showMessage('Error signing in. Please try again.', 'managerSignInMessage');
+                    }
+                });
+        });
+
+        // Trainer Sign Up Event Listener
+        const trainerSignUp = document.getElementById('submitTrainerSignUp');
+        trainerSignUp.addEventListener('click', (event) => {
+            event.preventDefault();
+            const email = document.getElementById('trainerEmail').value;
+            const password = document.getElementById('trainerPassword').value;
+            const firstName = document.getElementById('trainerFName').value;
+            const lastName = document.getElementById('trainerLName').value;
+            const phoneNumber = document.getElementById('trainerPhone').value;
+            const specialty = document.getElementById('trainerSpecialty').value;
+            const experience = document.getElementById('trainerExperience').value;
+
+            // Validation
+            if (!phoneNumber || phoneNumber.trim() === '') {
+                showMessage('Please enter a valid phone number', 'trainerSignUpMessage');
+                return;
+            }
+            
+            if (!specialty || specialty.trim() === '') {
+                showMessage('Please enter your specialization', 'trainerSignUpMessage');
+                return;
+            }
+
+            if (!experience || experience < 0) {
+                showMessage('Please enter valid years of experience', 'trainerSignUpMessage');
+                return;
+            }
+
+            createUserWithEmailAndPassword(auth, email, password)
+                .then((userCredential) => {
+                    const user = userCredential.user;
+                    const trainerId = generateTrainerId(user.uid);
+                    
+                    const trainerData = {
+                        email: email,
+                        firstName: firstName,
+                        lastName: lastName,
+                        phone: phoneNumber,
+                        trainerId: trainerId,
+                        specialty: specialty,
+                        experience: parseInt(experience),
+                        role: "trainer",
+                        joinDate: serverTimestamp(),
+                        createdAt: serverTimestamp(),
+                        isActive: true,
+                        availability: "available", // available, busy, offline
+                        // Trainer specific fields
+                        assignedMembers: [], // Array of member IDs
+                        workingHours: {
+                            start: "06:00",
+                            end: "22:00"
+                        },
+                        workDays: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+                        hourlyRate: 500, // Default rate
+                        totalClients: 0,
+                        rating: 0,
+                        reviews: [],
+                        // Schedule and calendar
+                        schedule: {}, // Will store daily schedules
+                        appointments: [], // Upcoming appointments
+                        // Professional info
+                        bio: "",
+                        achievements: [],
+                        // Performance metrics
+                        totalWorkouts: 0,
+                        totalHours: 0,
+                        clientSatisfaction: 0
+                    };
+                    
+                    showMessage('Trainer Account Created Successfully! Redirecting...', 'trainerSignUpMessage');
+                    
+                    // Store in 'trainers' collection
+                    const docRef = doc(db, 'trainers', user.uid);
+                    setDoc(docRef, trainerData)
+                        .then(() => {
+                            localStorage.setItem('loggedInTrainerId', user.uid);
+                            localStorage.setItem('userRole', 'trainer');
+                            setTimeout(() => {
+                                window.location.href = "Trainer_dashboard.html";
+                            }, 2000);
+                        })
+                        .catch((error) => {
+                            console.error("Error writing document", error);
+                            showMessage('Error saving trainer data. Please try again.', 'trainerSignUpMessage');
+                        });
+                })
+                .catch((error) => {
+                    const errorCode = error.code;
+                    if (errorCode === 'auth/email-already-in-use') {
+                        showMessage('Email already exists!', 'trainerSignUpMessage');
+                    } else if (errorCode === 'auth/weak-password') {
+                        showMessage('Password should be at least 6 characters', 'trainerSignUpMessage');
+                    } else if (errorCode === 'auth/invalid-email') {
+                        showMessage('Please enter a valid email address', 'trainerSignUpMessage');
+                    } else {
+                        showMessage('Unable to create account: ' + error.message, 'trainerSignUpMessage');
+                    }
+                });
+        });
+
+        // Trainer Sign In Event Listener
+        const trainerSignIn = document.getElementById('submitTrainerSignIn');
+        trainerSignIn.addEventListener('click', (event) => {
+            event.preventDefault();
+            const email = document.getElementById('trainerLoginEmail').value;
+            const password = document.getElementById('trainerLoginPassword').value;
+            
+            signInWithEmailAndPassword(auth, email, password)
+                .then((userCredential) => {
+                    const user = userCredential.user;
+                    
+                    // Check if user exists in trainers collection
+                    const trainerRef = doc(db, 'trainers', user.uid);
+                    getDoc(trainerRef)
+                        .then((docSnap) => {
+                            if (docSnap.exists()) {
+                                showMessage('Trainer Signed In Successfully! Redirecting...', 'trainerSignInMessage');
+                                localStorage.setItem('loggedInTrainerId', user.uid);
+                                localStorage.setItem('userRole', 'trainer');
+                                
+                                setTimeout(() => {
+                                    window.location.href = "Trainer_dashboard.html";
+                                }, 1500);
+                            } else {
+                                // Check if this user is a manager trying to access trainer login
+                                const managerRef = doc(db, 'managers', user.uid);
+                                getDoc(managerRef)
+                                    .then((managerSnap) => {
+                                        if (managerSnap.exists()) {
+                                            showMessage('Access denied. You are registered as a Manager. Please use the Manager login.', 'trainerSignInMessage');
+                                        } else {
+                                            showMessage('Trainer account not found. Please register first.', 'trainerSignInMessage');
+                                        }
+                                    });
+                            }
+                        })
+                        .catch((error) => {
+                            console.error("Error checking trainer document:", error);
+                            showMessage('Error verifying account. Please try again.', 'trainerSignInMessage');
+                        });
+                })
+                .catch((error) => {
+                    const errorCode = error.code;
+                    if (errorCode === 'auth/invalid-credential') {
+                        showMessage('Incorrect Email or Password', 'trainerSignInMessage');
+                    } else if (errorCode === 'auth/invalid-email') {
+                        showMessage('Invalid email format', 'trainerSignInMessage');
+                    } else if (errorCode === 'auth/too-many-requests') {
+                        showMessage('Too many failed attempts. Please try again later.', 'trainerSignInMessage');
+                    } else {
+                        showMessage('Error signing in. Please try again.', 'trainerSignInMessage');
+                    }
+                });
+        });
+    </script>
+</body>
+</html>

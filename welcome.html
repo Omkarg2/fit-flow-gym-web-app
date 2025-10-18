@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome to FitFlow</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #2c3e50;
+    }
+
+    .welcome-container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+      padding: 3rem;
+      text-align: center;
+      max-width: 600px;
+      animation: slideUp 0.6s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .welcome-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+    }
+
+    .welcome-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #2c3e50;
+      margin-bottom: 1rem;
+    }
+
+    .welcome-subtitle {
+      font-size: 1.2rem;
+      color: #7f8c8d;
+      margin-bottom: 2rem;
+      line-height: 1.6;
+    }
+
+    .features-list {
+      text-align: left;
+      margin: 2rem 0;
+      background: #f8f9fa;
+      padding: 1.5rem;
+      border-radius: 12px;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1rem;
+      font-size: 1rem;
+    }
+
+    .feature-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .feature-icon {
+      margin-right: 1rem;
+      font-size: 1.2rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #3498db, #2980b9);
+      color: white;
+      padding: 1rem 2rem;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+      margin-top: 2rem;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(52, 152, 219, 0.4);
+    }
+
+    .skip-link {
+      color: #7f8c8d;
+      text-decoration: none;
+      font-size: 0.9rem;
+      margin-top: 1rem;
+      display: inline-block;
+    }
+
+    .skip-link:hover {
+      color: #5a6c7d;
+      text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+      .welcome-container {
+        margin: 1rem;
+        padding: 2rem;
+      }
+      
+      .welcome-title {
+        font-size: 2rem;
+      }
+      
+      .welcome-subtitle {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="welcome-container">
+    <div class="welcome-icon">🎉</div>
+    <h1 class="welcome-title">Welcome to FitFlow!</h1>
+    <p class="welcome-subtitle">
+      Your account has been created successfully! Let's set up your membership details to get you started on your fitness journey.
+    </p>
+    
+    <div class="features-list">
+      <div class="feature-item">
+        <span class="feature-icon">💪</span>
+        <span>Personalized workout plans</span>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">🥗</span>
+        <span>Custom diet recommendations</span>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">📊</span>
+        <span>Real-time crowd monitoring</span>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">👨‍🏫</span>
+        <span>Expert trainer guidance</span>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">📱</span>
+        <span>Track your progress</span>
+      </div>
+    </div>
+    
+    <button class="btn-primary" onclick="goToMembershipDetails()">
+      Complete Your Membership Setup
+    </button>
+    
+    <br>
+    <a href="#" class="skip-link" onclick="skipToProfile()">
+      I'll do this later
+    </a>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB4Ry5uBQBlw7JxWQ7nMVwB1QCor0MMCBY",
+      authDomain: "fit-flow-80f47.firebaseapp.com",
+      projectId: "fit-flow-80f47",
+      storageBucket: "fit-flow-80f47.firebasestorage.app",
+      messagingSenderId: "287493119087",
+      appId: "1:287493119087:web:0c4b47aa5ff7de4bcf019a"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth();
+
+    // Check if user is authenticated
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        // No user signed in, redirect to login
+        window.location.href = 'index.html';
+      }
+    });
+
+    // Navigate to membership details
+    window.goToMembershipDetails = function() {
+      window.location.href = 'membership-details.html';
+    }
+
+    // Skip to dashboard (for users who want to set up later)
+    window.skipToProfile = function() {
+      if (confirm('Are you sure you want to skip membership setup? You can complete it later from your dashboard.')) {
+        sessionStorage.removeItem('newUserRegistration');
+        window.location.href = 'dashboard.html';
+      }
+    }
+  </script>
+</body>
+</html>

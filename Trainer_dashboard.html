@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trainer Dashboard - FitFlow</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+    <style>
+      /* --- DESIGN SYSTEM & BASE STYLES --- */
+      :root {
+        --primary-color: #6a5af9;
+        --secondary-color: #27ae60;
+        --secondary-color-dark: #229954;
+        --warning-color: #f39c12;
+        --danger-color: #e74c3c;
+        --info-color: #3498db;
+        --text-color: #34495e;
+        --text-color-light: #7f8c8d;
+        --bg-color: #f8f9fa;
+        --bg-color-light: #ffffff;
+        --border-color: #eef2f7;
+        --shadow-color: rgba(110, 120, 130, 0.15);
+        --font-family: 'Poppins', sans-serif;
+        --border-radius: 16px;
+        --transition-speed: 0.3s;
+      }
+
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      
+      body {
+        font-family: var(--font-family);
+        background: var(--bg-color);
+        color: var(--text-color);
+        line-height: 1.6;
+      }
+
+      /* --- LOADER --- */
+      .loader-container {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: var(--bg-color-light);
+        display: flex; justify-content: center; align-items: center; z-index: 9999;
+      }
+      .loader {
+        width: 50px; height: 50px;
+        border: 5px solid var(--border-color);
+        border-top: 5px solid var(--secondary-color);
+        border-radius: 50%; animation: spin 1s linear infinite;
+      }
+      @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+      /* --- HEADER & PROFILE DROPDOWN --- */
+      .header {
+        background: var(--bg-color-light);
+        box-shadow: 0 4px 20px var(--shadow-color);
+        position: sticky; top: 0; z-index: 1000;
+      }
+      .header-content {
+        max-width: 1400px; margin: 0 auto; padding: 1rem 2rem;
+        display: flex; justify-content: space-between; align-items: center;
+      }
+      .logo { font-size: 26px; font-weight: 700; color: var(--secondary-color); }
+      .user-info { display: flex; align-items: center; gap: 15px; position: relative; }
+      .user-avatar {
+        width: 45px; height: 45px; border-radius: 50%;
+        background: var(--secondary-color);
+        display: flex; align-items: center; justify-content: center;
+        color: white; font-weight: 600; font-size: 16px;
+        cursor: pointer; transition: all var(--transition-speed);
+        border: 2px solid var(--bg-color-light);
+      }
+      .user-avatar:hover { transform: scale(1.1); }
+
+      .profile-dropdown {
+        position: absolute; top: 65px; right: 0;
+        background: var(--bg-color-light); border-radius: var(--border-radius);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 320px;
+        opacity: 0; visibility: hidden; transform: translateY(-10px);
+        transition: all var(--transition-speed) ease; z-index: 2000; overflow: hidden;
+      }
+      .profile-dropdown.active { opacity: 1; visibility: visible; transform: translateY(0); }
+      .profile-dropdown::before {
+        content: ''; position: absolute; top: -8px; right: 25px;
+        width: 0; height: 0; border-left: 8px solid transparent;
+        border-right: 8px solid transparent; border-bottom: 8px solid var(--secondary-color);
+      }
+      .profile-header { padding: 1.5rem; background: var(--secondary-color); color: white; text-align: center; }
+      .profile-avatar-large {
+        width: 80px; height: 80px; border-radius: 50%;
+        background: white; color: var(--secondary-color);
+        display: flex; align-items: center; justify-content: center;
+        margin: 0 auto 1rem; font-size: 32px; font-weight: bold;
+        border: 3px solid rgba(255,255,255,0.5);
+      }
+      .profile-name { font-size: 20px; font-weight: 600; margin-bottom: 0.25rem; }
+      .profile-id { font-size: 14px; opacity: 0.9; }
+      .profile-details { padding: 1rem; }
+      .profile-detail-item {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 0.75rem; border-radius: 8px; transition: background var(--transition-speed);
+      }
+      .profile-detail-item:hover { background: var(--bg-color); }
+      .profile-label { font-size: 14px; color: var(--text-color-light); font-weight: 500; }
+      .profile-value { font-size: 14px; color: var(--text-color); font-weight: 600; text-align: right; }
+      .profile-actions {
+        padding: 1rem; border-top: 1px solid var(--border-color);
+        display: flex; gap: 0.5rem; background: var(--bg-color);
+      }
+      .profile-btn {
+        flex: 1; padding: 12px; border: none; border-radius: 10px;
+        font-weight: 600; cursor: pointer; transition: all var(--transition-speed);
+        font-size: 14px; font-family: var(--font-family);
+      }
+      .profile-btn.edit { background: var(--bg-color-light); color: var(--text-color); border: 1px solid var(--border-color); }
+      .profile-btn.edit:hover { background: var(--border-color); }
+      .profile-btn.logout { background: var(--danger-color); color: white; }
+      .profile-btn.logout:hover { background: #c0392b; transform: translateY(-2px); }
+
+      /* --- MAIN LAYOUT & GENERIC STYLES --- */
+      .container { max-width: 1400px; margin: 2rem auto; padding: 0 2rem; }
+      .card {
+        background: var(--bg-color-light); padding: 2rem;
+        border-radius: var(--border-radius); box-shadow: 0 4px 25px var(--shadow-color);
+        border: 1px solid var(--border-color); margin-bottom: 2rem;
+      }
+      .section-title { font-size: 22px; font-weight: 600; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px; }
+      .section-title i { color: var(--secondary-color); }
+
+      /* --- STATS GRID --- */
+      .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+      .stat-card {
+        background: var(--bg-color-light); padding: 1.5rem;
+        border-radius: var(--border-radius); box-shadow: 0 4px 25px var(--shadow-color);
+        transition: transform var(--transition-speed), box-shadow var(--transition-speed);
+        border: 1px solid var(--border-color); display: flex;
+      }
+      .stat-card:hover { transform: translateY(-5px); box-shadow: 0 8px 30px var(--shadow-color); }
+      .stat-icon-wrapper {
+        width: 48px; height: 48px; border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 22px; color: white; margin-right: 1rem;
+      }
+      .stat-content { display: flex; flex-direction: column; }
+      .stat-title { color: var(--text-color-light); font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+      .stat-value { font-size: 24px; font-weight: 600; color: var(--text-color); }
+      .stat-change { font-size: 13px; font-weight: 500; margin-top: 4px; color: var(--text-color-light); }
+      .bg-primary { background: var(--primary-color); }
+      .bg-success { background: var(--secondary-color); }
+      .bg-warning { background: var(--warning-color); }
+      .bg-info { background: var(--info-color); }
+
+      /* --- TABS & CONTROLS --- */
+      .tab-nav {
+        background: var(--bg-color-light); border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 2rem;
+        padding: 0.5rem; display: flex; gap: 0.5rem; border: 1px solid var(--border-color);
+      }
+      .tab-btn {
+        flex: 1; padding: 12px 16px; border: none; background: transparent;
+        cursor: pointer; font-weight: 600; color: var(--text-color-light);
+        border-radius: 8px; transition: all 0.3s ease; font-family: var(--font-family);
+      }
+      .tab-btn.active { background: var(--secondary-color); color: white; box-shadow: 0 2px 10px rgba(39, 174, 96, 0.3); }
+      .tab-content { display: none; }
+      .tab-content.active { display: block; }
+      
+      .control-bar {
+        background: white; padding: 1rem 1.5rem; border-radius: 12px;
+        margin-bottom: 1.5rem; display: flex; gap: 1rem;
+        flex-wrap: wrap; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        border: 1px solid var(--border-color);
+      }
+      .search-box { flex: 1; min-width: 250px; }
+      .search-input, .form-input, .form-select, .form-textarea {
+        width: 100%; padding: 12px 16px; border: 1px solid #ddd;
+        border-radius: 10px; font-size: 14px; background: var(--bg-color);
+        transition: all 0.2s; font-family: var(--font-family);
+      }
+      .search-input:focus, .form-input:focus, .form-select:focus, .form-textarea:focus {
+        outline: none; border-color: var(--secondary-color); background: white;
+      }
+      .filter-select {
+        width: 100%; padding: 12px 16px; border: 1px solid #ddd;
+        border-radius: 10px; background: var(--text-color); color: white;
+        font-size: 14px; font-weight: 500; cursor: pointer;
+      }
+      .action-btn {
+        padding: 12px 20px; border: none; border-radius: 10px;
+        cursor: pointer; font-weight: 600; color: white;
+        font-size: 14px; transition: all var(--transition-speed);
+        background: var(--secondary-color); font-family: var(--font-family);
+      }
+      .action-btn:disabled { background: #95a5a6; cursor: not-allowed; }
+      .action-btn:not(:disabled):hover { background: var(--secondary-color-dark); transform: translateY(-2px); }
+      .secondary-btn { background-color: var(--info-color); }
+      .secondary-btn:hover { background-color: #2980b9; }
+
+      /* --- TABLES --- */
+      .table-container { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); overflow: auto; border: 1px solid var(--border-color); }
+      .data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+      .data-table th, .data-table td { padding: 14px 18px; border-bottom: 1px solid var(--border-color); text-align: left; }
+      .data-table th { background: var(--bg-color); font-weight: 600; color: var(--text-color); font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+      .data-table tbody tr:hover { background: var(--bg-color); }
+      .member-avatar {
+        width: 36px; height: 36px; border-radius: 50%; background: var(--text-color);
+        display: inline-flex; align-items: center; justify-content: center;
+        color: white; font-weight: 500; font-size: 13px;
+        margin-right: 12px; vertical-align: middle;
+      }
+      .status-badge {
+        padding: 5px 12px; border-radius: 20px; font-size: 11px;
+        font-weight: 600; display: inline-block; text-transform: uppercase;
+      }
+      .status-active { background: #d5f4e6; color: #27ae60; }
+      .status-expired { background: #fadbd8; color: #e74c3c; }
+      .status-warning { background: #fef9e7; color: #f39c12; }
+      .status-pending { background: #d6eaf8; color: #3498db; }
+      .status-installment { background: #e8f5e8; color: #16a085; }
+      .action-icons { display: flex; gap: 8px; }
+      .action-icon {
+        width: 32px; height: 32px; border-radius: 8px; border: none;
+        cursor: pointer; display: flex; align-items: center; justify-content: center;
+        font-size: 14px; transition: all var(--transition-speed);
+      }
+      .edit-icon { background: var(--bg-color); color: var(--info-color); }
+      .edit-icon:hover { background: var(--info-color); color: white; }
+      .delete-icon { background: var(--bg-color); color: var(--danger-color); }
+      .delete-icon:hover { background: var(--danger-color); color: white; }
+
+      /* --- PAYMENTS GRID --- */
+      /* These styles are no longer needed but kept for completeness of a trainer dashboard */
+      .payment-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; }
+      .payment-card {
+        background: white; border-radius: var(--border-radius); box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        padding: 1.5rem; border: 1px solid var(--border-color);
+        transition: transform var(--transition-speed);
+      }
+      .payment-card:hover { transform: translateY(-5px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+      .payment-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color); }
+      .payment-member-info { display: flex; align-items: center; gap: 1rem; }
+      .payment-member-avatar {
+        width: 40px; height: 40px; border-radius: 50%; background: var(--text-color);
+        display: flex; align-items: center; justify-content: center;
+        color: white; font-weight: 500; font-size: 14px;
+      }
+      .payment-member-name { font-weight: 600; color: var(--text-color); font-size: 16px; }
+      .payment-member-id { font-size: 12px; color: var(--text-color-light); }
+      .payment-details { font-size: 14px; }
+      .payment-detail-row { display: flex; justify-content: space-between; margin-bottom: 0.5rem; }
+      .payment-detail-label { color: var(--text-color-light); }
+      .payment-detail-value { color: var(--text-color); font-weight: 500; }
+      .overdue-text { color: var(--danger-color); font-weight: 600; }
+      .expiring-soon-text { color: var(--warning-color); font-weight: 600; }
+
+      /* --- OTHER SECTIONS & MODALS --- */
+      .no-results, .loading-row { text-align: center; padding: 2rem; color: #7f8c8d; }
+      .notification {
+        position: fixed; top: 80px; right: 20px; background: white;
+        padding: 1rem 1.5rem; border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.15); max-width: 300px;
+        border-left: 5px solid var(--secondary-color);
+        display: none; z-index: 2000; font-size: 15px; font-weight: 500;
+      }
+      .notification.show { display: block; animation: slideIn 0.3s ease; }
+      @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+      .confirm-modal-overlay {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.5); display: none;
+        justify-content: center; align-items: center; z-index: 10000;
+      }
+      .confirm-modal {
+        background: white; padding: 2rem; border-radius: var(--border-radius);
+        text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.3); max-width: 400px;
+      }
+      .confirm-modal p { margin-bottom: 1.5rem; font-size: 16px; color: var(--text-color); }
+      .confirm-modal-actions button {
+        padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer;
+        margin: 0 0.5rem; font-weight: 600; font-family: var(--font-family);
+        transition: transform var(--transition-speed);
+      }
+      .confirm-modal-actions button:hover { transform: scale(1.05); }
+      .confirm-btn-yes { background: var(--danger-color); color: white; }
+      .confirm-btn-no { background: var(--border-color); color: var(--text-color); }
+      
+      /* --- CHAT STYLES (Floating Modal) --- */
+      .member-chat-card {
+        display: flex; align-items: center; gap: 0.75rem;
+        padding: 0.75rem; border-radius: 10px; cursor: pointer;
+        transition: background var(--transition-speed); position: relative;
+      }
+      .member-chat-card:hover { background: #ecf0f1; }
+      .member-chat-card.active { background: var(--secondary-color); color: white; }
+      .member-chat-card.active .member-name,
+      .member-chat-card.active .member-last-message { color: white !important; }
+      .unread-badge {
+        background: var(--danger-color); color: white; border-radius: 50%;
+        font-size: 11px; font-weight: bold; padding: 2px 6px;
+        min-width: 20px; text-align: center;
+      }
+
+      /* Chat Modal Specific Styles */
+      .chat-container {
+        position: fixed; bottom: 20px; right: 20px;
+        width: 370px; max-width: 90vw; height: 500px;
+        background: white; border-radius: var(--border-radius);
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        display: flex; flex-direction: column; z-index: 9999;
+        transform: scale(0.95) translateY(20px); opacity: 0;
+        visibility: hidden; transition: all var(--transition-speed) ease;
+      }
+      .chat-container.active { transform: scale(1) translateY(0); opacity: 1; visibility: visible; }
+      .chat-header-modal {
+        background: var(--primary-color); color: white; padding: 1rem 1.5rem;
+        border-radius: var(--border-radius) var(--border-radius) 0 0;
+        font-weight: 600; display: flex; justify-content: space-between;
+        align-items: center; 
+      }
+      .chat-close-btn { background: none; border: none; color: white; font-size: 24px; cursor: pointer; line-height: 1; opacity: 0.8; }
+      .chat-close-btn:hover { opacity: 1; }
+      .chat-messages-modal {
+        flex: 1; padding: 1rem; overflow-y: auto;
+        display: flex; flex-direction: column; gap: 1rem;
+        background-color: var(--bg-color);
+      }
+      .message-wrapper { display: flex; max-width: 85%; align-items: flex-end; gap: 8px; }
+      .message-wrapper.sent { align-self: flex-end; flex-direction: row-reverse; }
+      .message-wrapper.received { align-self: flex-start; }
+      .message {
+        padding: 0.75rem 1rem; border-radius: 18px; line-height: 1.4;
+        font-size: 14px; position: relative;
+      }
+      .message.sent { background: var(--secondary-color); color: white; border-bottom-right-radius: 4px; }
+      .message.received { background: var(--bg-color-light); color: var(--text-color); border-bottom-left-radius: 4px; }
+      .message-time { font-size: 11px; color: var(--text-color-light); margin-top: 4px; text-align: right; }
+      .message.sent .message-time { color: rgba(255,255,255,0.7); }
+      .delete-msg-btn {
+        background: none; border: none; color: #95a5a6; cursor: pointer;
+        font-size: 16px; opacity: 0; transition: opacity var(--transition-speed);
+      }
+      .message-wrapper:hover .delete-msg-btn { opacity: 1; }
+      .chat-input-form-modal {
+        display: flex; padding: 1rem; border-top: 1px solid var(--border-color);
+        background: var(--bg-color-light);
+      }
+      .chat-input-form-modal input {
+        flex: 1; border: 1px solid var(--border-color); padding: 12px;
+        border-radius: 10px; font-size: 14px; outline: none;
+        font-family: var(--font-family); transition: border-color var(--transition-speed);
+      }
+      .chat-input-form-modal input:focus { border-color: var(--primary-color); }
+      .chat-input-form-modal button {
+        border: none; background: var(--secondary-color); color: white; font-weight: 600;
+        padding: 0 1.5rem; border-radius: 10px; cursor: pointer;
+        transition: background var(--transition-speed); margin-left: 0.5rem;
+      }
+      .chat-input-form-modal button:hover { background: var(--secondary-color-dark); }
+
+
+      /* NEW CHAT LIST STYLES for Messages Tab */
+      .chat-list-container {
+        display: grid; 
+        grid-template-columns: 320px 1fr; 
+        gap: 0;
+        height: 70vh; 
+        background: white; 
+        border-radius: var(--border-radius);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06); 
+        border: 1px solid var(--border-color); 
+        overflow: hidden;
+      }
+      .member-list-sidebar { 
+        display: flex; 
+        flex-direction: column; 
+        border-right: 1px solid var(--border-color); 
+        background: var(--bg-color); 
+      }
+      .member-list-header { 
+        padding: 1rem; 
+        border-bottom: 1px solid var(--border-color); 
+      }
+      .member-conversation-list { 
+        flex: 1; 
+        overflow-y: auto; 
+        padding: 0.5rem; 
+      }
+      .member-details { flex: 1; overflow: hidden; }
+      .member-name { font-weight: 600; font-size: 15px; }
+      .member-last-message { font-size: 13px; color: var(--text-color-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .chat-window-placeholder {
+          flex: 1; display: flex; align-items: center; justify-content: center;
+          flex-direction: column; text-align: center; color: #bdc3c7;
+      }
+      .chat-placeholder-icon { font-size: 48px; margin-bottom: 1rem; }
+
+      /* --- RESPONSIVE --- */
+      @media (max-width: 992px) {
+        .chat-list-container { grid-template-columns: 250px 1fr; }
+      }
+      @media (max-width: 768px) {
+        .container, .header-content { padding: 0 1rem; }
+        .stats-grid, .form-grid { grid-template-columns: 1fr; }
+        .tab-nav, .control-bar { flex-direction: column; align-items: stretch; }
+        .chat-list-container { 
+            grid-template-columns: 1fr; 
+            height: 80vh; 
+        }
+        .member-list-sidebar { 
+            border-right: none;
+        }
+      }
+    </style>
+</head>
+<body>
+    <div class="loader-container" id="loader">
+      <div class="loader"></div>
+    </div>
+
+    <header class="header">
+      <div class="header-content">
+        <div class="logo">FitFlow Trainer</div>
+        <div class="user-info">
+          <div style="text-align: right">
+            <div style="font-weight: 600; font-size: 14px" id="trainerSpecialtyHeader">Loading...</div>
+            <div style="font-size: 12px; color: #7f8c8d">Trainer Account</div>
+          </div>
+          <div class="user-avatar" id="trainerAvatar" onclick="toggleTrainerProfileDropdown()">--</div>
+          <div class="profile-dropdown" id="trainerProfileDropdown">
+            <div class="profile-header">
+              <div class="profile-avatar-large" id="profileAvatarLarge">--</div>
+              <div class="profile-name" id="profileFullName">Loading...</div>
+              <div class="profile-id" id="profileTrainerId">Loading...</div>
+            </div>
+            <div class="profile-details">
+              <div class="profile-detail-item"><span class="profile-label">First Name</span><span class="profile-value" id="trainerFName">...</span></div>
+              <div class="profile-detail-item"><span class="profile-label">Last Name</span><span class="profile-value" id="trainerLName">...</span></div>
+              <div class="profile-detail-item"><span class="profile-label">Specialization</span><span class="profile-value" id="trainerSpecialty">...</span></div>
+              <div class="profile-detail-item"><span class="profile-label">Experience</span><span class="profile-value" id="trainerExperience">...</span></div>
+              <div class="profile-detail-item"><span class="profile-label">Email</span><span class="profile-value" id="trainerEmail">...</span></div>
+              <div class="profile-detail-item"><span class="profile-label">Phone</span><span class="profile-value" id="trainerPhone">...</span></div>
+              <div class="profile-detail-item"><span class="profile-label">Join Date</span><span class="profile-value" id="trainerJoinDate">...</span></div>
+            </div>
+            <div class="profile-actions">
+              <button class="profile-btn edit" onclick="editProfile()">Edit Profile</button>
+              <button class="profile-btn logout" onclick="handleLogout()">Logout</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon-wrapper bg-primary"><i class="fas fa-users"></i></div>
+          <div class="stat-content">
+            <div class="stat-title">Total Members</div>
+            <div class="stat-value" id="totalMembers">...</div>
+            <span class="stat-change" id="memberGrowth">...</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon-wrapper bg-warning"><i class="fas fa-hourglass-half"></i></div>
+          <div class="stat-content">
+            <div class="stat-title">Expiring Soon</div>
+            <div class="stat-value" id="expiringSoon">...</div>
+            <span class="stat-change">In next 7 days</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon-wrapper bg-danger"><i class="fas fa-file-invoice-dollar"></i></div>
+          <div class="stat-content">
+            <div class="stat-title">Payment Pending</div>
+            <div class="stat-value" id="paymentPending">...</div>
+            <span class="stat-change">Awaiting payment</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon-wrapper bg-success"><i class="fas fa-money-check-alt"></i></div>
+          <div class="stat-content">
+            <div class="stat-title">Installment Due</div>
+            <div class="stat-value" id="installmentDue">...</div>
+            <span class="stat-change">Pending installments</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-nav">
+        <button class="tab-btn active" onclick="showTab('members', this)">Members</button>
+        <button class="tab-btn" onclick="showTab('messages', this)">Messages</button>
+        <button class="tab-btn" onclick="showTab('crowd', this)">Crowd Update</button>
+        <button class="tab-btn" onclick="showTab('plans', this)">Workout/Diet Plans</button>
+      </div>
+
+      <div id="members" class="tab-content active">
+        <div class="control-bar">
+          <div class="search-box"><input type="text" class="search-input" id="memberSearchInput" placeholder="Search by name, ID, or phone..." onkeyup="searchMembers(this.value)" /></div>
+          <button class="action-btn secondary-btn" onclick="showNotification('Date range filter coming soon!')">Date Range</button>
+          <button class="action-btn" onclick="showNotification('Add Member feature coming soon!')"><i class="fas fa-plus"></i> Add Member</button>
+        </div>
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr><th>Member</th><th>ID</th><th>Phone</th><th>Plan</th><th>Status</th><th>Join Date</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="membersTableBody"><tr class="loading-row"><td colspan="7">Loading member data...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="messages" class="tab-content">
+        <div class="card chat-list-container" style="display: block; box-shadow: none; border: none; padding: 0; height: auto;">
+            <div class="member-list-sidebar" style="width: 100%; border-right: none;">
+                <div class="member-list-header"><input type="text" id="chatMemberSearch" class="search-input" placeholder="Search member..." onkeyup="searchMembersForChat(this.value)"></div>
+                <div class="member-conversation-list" id="conversationList"><div class="loading-row"><p>Loading conversations...</p></div></div>
+            </div>
+        </div>
+      </div>
+
+      <div id="crowd" class="tab-content">
+        <div class="card">
+          <h2 class="section-title"><i class="fas fa-users"></i> Gym Crowd Management</h2>
+          <div class="crowd-controls" style="grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            <div><label for="currentCapacity">Current Members</label><input type="number" id="currentCapacity" class="form-input" oninput="updateOccupancy()" /></div>
+            <div><label for="maxCapacity">Max Capacity</label><input type="number" id="maxCapacity" class="form-input" oninput="updateOccupancy()" /></div>
+          </div>
+          <div style="margin-top: 1.5rem">
+            <label style="font-weight: 500;">Occupancy Rate: <span id="occupancyRateValue" style="font-weight: 700; color: var(--secondary-color);">0%</span></label>
+            <input type="range" id="occupancyRate" style="width: 100%;" oninput="updateOccupancyRate(this.value)" />
+          </div>
+          <button id="updateCrowdBtn" class="action-btn" style="margin-top: 1rem; width: 100%;" onclick="updateCrowdData()">Update Crowd Status</button>
+        </div>
+      </div>
+
+      <div id="plans" class="tab-content">
+        <div class="card">
+            <h2 class="section-title"><i class="fas fa-clipboard-list"></i> Member Plan Management</h2>
+            <div class="control-bar" style="margin-bottom: 2rem;">
+                <input type="text" id="memberIdInput" class="form-input" style="flex: 1;" placeholder="Enter Member ID..." />
+                <button class="action-btn secondary-btn" onclick="findMemberAndShowPlans()">Find Member</button>
+                <button class="action-btn" id="assignBasicPlanBtn" onclick="assignBasicPlan()" disabled>Assign Basic Plan</button>
+            </div>
+            <div id="memberPlanSection" style="display: none;">
+                <h3 id="memberNameDisplay" style="margin-bottom: 0.5rem; color: var(--secondary-color);"></h3>
+                <div id="memberGoalDisplay" style="display: none; background: var(--bg-color); padding: 1rem; border-radius: 10px; margin-bottom: 1.5rem;"></div>
+                <div class="assignment-form" style="box-shadow: none; padding: 0;">
+                    <div class="form-grid" style="margin: 0 0 1.5rem 0;"><div class="form-group"><label for="planType">Plan Type</label><select id="planType" class="form-select" onchange="togglePlanFields(this.value)"><option value="">Select plan type</option><option value="workout">Workout Plan</option><option value="diet">Diet Plan</option><option value="both">Both Plans</option></select></div></div>
+                    <div id="exerciseFields" style="display: none; margin-bottom: 1.5rem"><label for="workoutName">Workout Name/Split</label><input type="text" id="workoutName" class="form-input"><label for="exerciseItems" style="margin-top: 1rem;">Exercise List (Name | Sets x Reps | Weight)</label><textarea id="exerciseItems" class="form-textarea" rows="6"></textarea></div>
+                    <div id="mealFields" style="display: none; margin-bottom: 1.5rem"><label for="dietGoal">Diet Goal/Calorie Target</label><input type="text" id="dietGoal" class="form-input"><label for="mealItems" style="margin-top: 1rem;">Meal List (Meal | Time | Items | Calories)</label><textarea id="mealItems" class="form-textarea" rows="6"></textarea></div>
+                    <div class="form-group"><label for="planNotes">Additional Instructions</label><textarea id="planNotes" class="form-textarea"></textarea></div>
+                    <button class="action-btn" onclick="saveOrUpdatePlan()" style="margin-top: 1.5rem; width: 100%">Save / Update Plan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <div class="chat-container" id="chatContainer">
+        <div class="chat-header-modal" id="chatHeader">
+            <span id="chatMemberName">Member Name</span>
+            <button class="chat-close-btn" onclick="closeChatBox()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="chat-messages-modal" id="chatMessages"></div>
+        <form class="chat-input-form-modal" onsubmit="event.preventDefault(); sendChatMessage();">
+            <input type="text" id="chatMessageInput" class="form-input" placeholder="Type a message...">
+            <button type="submit"><i class="fas fa-paper-plane"></i></button>
+        </form>
+    </div>
+
+    <div id="notificationToast" class="notification">
+      <span id="notificationMessage">Action was successful.</span>
+    </div>
+
+    <div class="confirm-modal-overlay" id="confirmModalOverlay">
+        <div class="confirm-modal">
+            <p id="confirmModalText">Are you sure?</p>
+            <div class="confirm-modal-actions">
+                <button class="confirm-btn-no" id="confirmBtnNo">Cancel</button>
+                <button class="confirm-btn-yes" id="confirmBtnYes">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+      import {
+        getAuth,
+        onAuthStateChanged,
+        signOut,
+      } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
+      import {
+        getFirestore,
+        getDoc,
+        setDoc,
+        updateDoc,
+        serverTimestamp,
+        collection,
+        onSnapshot,
+        query,
+        orderBy,
+        getDocs,
+        doc,
+        where,
+        addDoc,
+        limit,
+        deleteDoc,
+        increment
+      } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyB4Ry5uBQBlw7JxWQ7nMVwB1QCor0MMCBY",
+        authDomain: "fit-flow-80f47.firebaseapp.com",
+        projectId: "fit-flow-80f47",
+        storageBucket: "fit-flow-80f47.firebasestorage.app",
+        messagingSenderId: "287493119087",
+        appId: "1:287493119087:web:0c4b47aa5ff7de4bcf019a",
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth();
+      const db = getFirestore();
+
+      let allMembers = [];
+      let allMemberMap = {}; 
+      let memberIdToDataMap = {}; 
+      let memberUidToDataMap = {};
+      let filteredMembers = [];
+      // Removed payment arrays/variables
+      // let allPayments = [];
+      // let filteredPayments = [];
+      // let currentFilter = "all";
+      let filterCounts = { all: 0, expiring: 0, expired: 0, pending: 0, installment: 0, active: 0, overdue: 0, };
+      let currentTrainerData = null;
+      let currentMemberIdForPlan = null;
+      let currentPlanId = null;
+      let currentChatId = null;
+      let chatMessageUnsubscribe = null;
+      let conversationUnsubscribe = null;
+      let currentChatRecipientId = null; // New: To track the Member UID for unread count
+      
+      function formatDate(timestamp) {
+        if (!timestamp) return "N/A";
+        const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+        return date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+      }
+
+      function formatTime(timestamp) {
+        if (!timestamp) return '';
+        const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+        return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+      }
+      
+      function generateMemberId(userId) {
+        const year = new Date().getFullYear();
+        const shortId = userId.substring(0, 6).toUpperCase();
+        return `FF${year}${shortId}`;
+      }
+
+      function getMembershipPaymentInfo(member) {
+        if (!member.joinDate) return { status: "Unknown", class: "status-expired", daysUntilExpiry: null, isExpiring: false, isOverdue: false, isInstallmentDue: false, filterCategory: "expired", displayPaymentType: "Unknown" };
+        const joinDate = member.joinDate.toDate ? member.joinDate.toDate() : new Date(member.joinDate);
+        const membershipEndDate = member.membershipEndDate ? (member.membershipEndDate.toDate ? member.membershipEndDate.toDate() : new Date(member.membershipEndDate)) : (() => { const endDate = new Date(joinDate); const duration = member.membershipDuration || 1; endDate.setMonth(endDate.getMonth() + duration); return endDate; })();
+        const now = new Date();
+        const diffTime = membershipEndDate - now;
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        let displayPaymentType;
+        if (member.paymentStatus === "pending") { displayPaymentType = "Payment Pending"; } else if (member.paymentType === "installment" || member.paymentStatus === "installment") { displayPaymentType = "Installment"; } else if (member.paymentStatus === "paid" || member.paymentStatus === "completed") { displayPaymentType = "Full Payment"; } else { displayPaymentType = "Full Payment"; }
+        const isInstallmentDue = (member.paymentType === "installment" || member.paymentStatus === "installment") && member.nextInstallmentDate && new Date(member.nextInstallmentDate.toDate ? member.nextInstallmentDate.toDate() : member.nextInstallmentDate) <= new Date();
+        let status, statusClass, isExpiring = false, isOverdue = false, filterCategory;
+        if (member.paymentStatus === "pending") { status = "Payment Pending"; statusClass = "status-pending"; filterCategory = "pending"; } else if (isInstallmentDue) { status = "Installment Due"; statusClass = "status-installment"; filterCategory = "installment"; } else if (diffDays < -30) { status = "Expired (Overdue)"; statusClass = "status-expired"; isOverdue = true; filterCategory = "overdue"; } else if (diffDays < 0) { status = "Expired"; statusClass = "status-expired"; isOverdue = true; filterCategory = "expired"; } else if (diffDays <= 7) { status = "Expiring Soon"; statusClass = "status-warning"; isExpiring = true; filterCategory = "expiring"; } else { status = "Active"; statusClass = "status-active"; filterCategory = "active"; }
+        return { status, class: statusClass, daysUntilExpiry: diffDays, isExpiring, isOverdue, isInstallmentDue, filterCategory, membershipEndDate, displayPaymentType };
+      }
+
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          getDoc(doc(db, "trainers", user.uid)).then((docSnap) => {
+              if (docSnap.exists()) {
+                currentTrainerData = { uid: user.uid, ...docSnap.data() };
+                updateTrainerProfileUI(currentTrainerData);
+                document.getElementById("loader").style.display = "none";
+              } else { window.location.href = "manager_login.html"; }
+            }).catch(() => { document.getElementById("loader").style.display = "none"; showNotification("Error verifying account"); });
+        } else { window.location.href = "manager_login.html"; }
+      });
+
+      function updateTrainerProfileUI(trainerData) {
+        const firstName = trainerData.firstName || "Trainer", lastName = trainerData.lastName || "", email = trainerData.email || "No email", phone = trainerData.phone || "Not provided", specialty = trainerData.specialty || "General Fitness", experience = trainerData.experience || "Not specified", trainerId = trainerData.trainerId || "N/A", joinDate = trainerData.joinDate;
+        currentTrainerData.trainerId = trainerId; currentTrainerData.firstName = firstName; currentTrainerData.lastName = lastName;
+        document.getElementById("trainerFName").textContent = firstName; document.getElementById("trainerLName").textContent = lastName; document.getElementById("trainerEmail").textContent = email; document.getElementById("trainerPhone").textContent = phone; document.getElementById("trainerSpecialty").textContent = specialty; document.getElementById("trainerExperience").textContent = experience + " years"; document.getElementById("trainerJoinDate").textContent = formatDate(joinDate);
+        const fullName = `${firstName} ${lastName}`.trim();
+        document.getElementById("trainerSpecialtyHeader").textContent = specialty; document.getElementById("profileFullName").textContent = fullName; document.getElementById("profileTrainerId").textContent = trainerId;
+        const initials = firstName.charAt(0).toUpperCase() + (lastName ? lastName.charAt(0).toUpperCase() : "");
+        document.getElementById("trainerAvatar").textContent = initials; document.getElementById("profileAvatarLarge").textContent = initials;
+        document.getElementById("loader").style.display = "none";
+        setupMembersListener();
+      }
+
+      function setupMembersListener() {
+        onSnapshot(query(collection(db, "members"), orderBy("joinDate", "desc")), (snapshot) => {
+            snapshot.docChanges().forEach(change => {
+              const memberData = { id: change.doc.id, ...change.doc.data() };
+              const memberId = memberData.memberId || generateMemberId(memberData.id);
+              allMemberMap[memberId] = memberData.id; memberIdToDataMap[memberId] = memberData; memberUidToDataMap[memberData.id] = memberData;
+              const paymentInfo = getMembershipPaymentInfo(memberData);
+              // Simplified payment data tracking
+              const paymentData = { id: memberData.id, filterCategory: paymentInfo.filterCategory }; 
+              
+              if (change.type === "added") { allMembers.push(memberData); }
+              if (change.type === "modified") {
+                const memberIndex = allMembers.findIndex(m => m.id === memberData.id); if (memberIndex > -1) allMembers[memberIndex] = memberData;
+              }
+              if (change.type === "removed") {
+                allMembers = allMembers.filter(m => m.id !== memberData.id); 
+                delete allMemberMap[memberId]; delete memberIdToDataMap[memberId]; delete memberUidToDataMap[memberData.id];
+              }
+            });
+            updateMemberStats(); 
+            // Removed updateFilterCounts()
+            searchMembers(document.getElementById("memberSearchInput").value); 
+            // Removed applyPaymentFilter(currentFilter);
+            setupConversationListener();
+          }, (error) => { console.error("Error listening to members:", error); showNotification("Error loading member data"); });
+      }
+
+      function renderMemberRow(member) {
+          const fullName = `${member.firstName || "Unknown"} ${member.lastName || ""}`.trim();
+          const initials = (member.firstName || '').charAt(0).toUpperCase() + (member.lastName || '').charAt(0).toUpperCase();
+          const paymentInfo = getMembershipPaymentInfo(member);
+          return `<tr data-id="${member.id}"><td><span class="member-avatar">${initials}</span>${fullName}</td><td>${member.memberId || generateMemberId(member.id)}</td><td>${member.phone || "N/A"}</td><td>${member.membershipType || "Basic"}</td><td><span class="status-badge ${paymentInfo.class}">${paymentInfo.status}</span></td><td>${formatDate(member.joinDate)}</td><td><div class="action-icons"><button class="action-icon edit-icon" onclick="editMember('${member.memberId}')" title="Edit Member"><i class="fas fa-pencil-alt"></i></button><button class="action-icon delete-icon" onclick="deleteMember('${member.memberId}')" title="Delete Member"><i class="fas fa-trash-alt"></i></button></div></td></tr>`;
+      }
+
+      // Removed renderPaymentCard function
+
+      function updateMemberStats() {
+        const totalMembers = allMembers.length;
+        const recentMembers = allMembers.filter((member) => {
+          if (!member.joinDate) return false;
+          const joinDate = member.joinDate.toDate ? member.joinDate.toDate() : new Date(member.joinDate);
+          const thirtyDaysAgo = new Date();
+          thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+          return joinDate >= thirtyDaysAgo;
+        }).length;
+
+        document.getElementById("totalMembers").textContent = totalMembers;
+        document.getElementById("memberGrowth").textContent = `+${recentMembers} this month`;
+
+        // Recalculate filter counts based on allMembers
+        const allPaymentsInfo = allMembers.map(getMembershipPaymentInfo);
+
+        filterCounts = {
+          all: allPaymentsInfo.length,
+          expiring: allPaymentsInfo.filter(p => p.filterCategory === "expiring").length,
+          expired: allPaymentsInfo.filter(p => p.filterCategory === "expired").length,
+          pending: allPaymentsInfo.filter(p => p.filterCategory === "pending").length,
+          installment: allPaymentsInfo.filter(p => p.filterCategory === "installment").length,
+          active: allPaymentsInfo.filter(p => p.filterCategory === "active").length,
+          overdue: allPaymentsInfo.filter(p => p.filterCategory === "overdue").length,
+        };
+
+        document.getElementById("expiringSoon").textContent = filterCounts.expiring;
+        document.getElementById("paymentPending").textContent = filterCounts.pending;
+        document.getElementById("installmentDue").textContent = filterCounts.installment;
+      }
+
+      // Removed updateFilterCounts function
+
+      // Removed applyPaymentFilter function
+
+      function updateMembersTable() { document.getElementById("membersTableBody").innerHTML = filteredMembers.map(renderMemberRow).join(""); }
+      // Removed updatePaymentsGrid function
+
+      window.searchMembers = function (query) {
+        const searchTerm = query.toLowerCase().trim();
+        if (!searchTerm) {
+          filteredMembers = [...allMembers];
+        } else {
+          filteredMembers = allMembers.filter((member) => {
+            const fullName = `${(member.firstName || "").toLowerCase()} ${(member.lastName || "").toLowerCase()}`.trim();
+            const memberId = (member.memberId || generateMemberId(member.id)).toLowerCase();
+            const phone = (member.phone || "").toLowerCase();
+            return fullName.includes(searchTerm) || memberId.includes(searchTerm) || phone.includes(searchTerm);
+          });
+        }
+        updateMembersTable();
+        if (query && filteredMembers.length === 0) {
+          document.getElementById("membersTableBody").innerHTML = `
+          <tr class="no-results"><td colspan="7">Member not found: "${query}"</td></tr>`;
+        }
+      };
+
+      // Removed searchPayments function
+
+      window.handleLogout = () => { signOut(auth).then(() => { localStorage.clear(); sessionStorage.clear(); window.location.href = "manager_login.html"; }); };
+      window.toggleTrainerProfileDropdown = () => document.getElementById("trainerProfileDropdown").classList.toggle("active");
+      
+      // Adjusted showTab to make 'members' the active tab by default
+      window.showTab = function (tabId, btn) { 
+        document.querySelectorAll(".tab-content, .tab-btn").forEach(el => el.classList.remove("active")); 
+        document.getElementById(tabId).classList.add("active"); 
+        btn.classList.add("active"); 
+      };
+      
+      window.editMember = (id) => showNotification(`Edit member ${id} coming soon!`);
+      window.deleteMember = (id) => showNotification(`Delete member ${id} coming soon!`);
+      window.editProfile = () => showNotification("Edit profile coming soon!");
+      window.showNotification = function (message) { const t = document.getElementById("notificationToast"); document.getElementById("notificationMessage").textContent = message; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 3000); };
+      
+      window.updateOccupancy = () => { const c = document.getElementById("currentCapacity").value, m = document.getElementById("maxCapacity").value; if (c && m > 0) { const r = (c / m) * 100; document.getElementById("occupancyRate").value = r; document.getElementById("occupancyRateValue").textContent = `${Math.round(r)}%`; } };
+      window.updateOccupancyRate = (v) => { document.getElementById("occupancyRateValue").textContent = `${v}%`; };
+      window.updateCrowdData = async () => { const c = document.getElementById("currentCapacity").value, m = document.getElementById("maxCapacity").value; if (!c || !m) { showNotification("Please enter both capacity values!"); return; } try { await setDoc(doc(db, "gym_status", "current_crowd"), { currentCapacity: parseInt(c), maxCapacity: parseInt(m), occupancyRate: Math.round((c / m) * 100), lastUpdated: serverTimestamp(), updatedBy: auth.currentUser.uid }, { merge: true }); showNotification("Crowd data updated!"); } catch (e) { showNotification("Error updating crowd data!"); } };
+
+      window.findMemberAndShowPlans = async function() {
+        const memberId = document.getElementById("memberIdInput").value.trim().toUpperCase();
+        if (!memberId) { showNotification("Please enter a Member ID."); return; }
+        const memberData = memberIdToDataMap[memberId];
+        if (!memberData) { showNotification(`Member ID "${memberId}" not found.`); return; }
+        currentMemberIdForPlan = memberId;
+        document.getElementById('memberNameDisplay').textContent = `Editing Plan for: ${memberData.firstName} ${memberData.lastName}`;
+        document.getElementById('memberGoalDisplay').innerHTML = `<strong>Goal:</strong> ${memberData.fitnessGoal || 'Not Set'}`;
+        document.getElementById('memberGoalDisplay').style.display = 'block';
+        document.getElementById('memberPlanSection').style.display = 'block';
+        document.getElementById('assignBasicPlanBtn').disabled = false;
+        const snapshot = await getDocs(query(collection(db, "members", allMemberMap[memberId], "assigned_plans"), orderBy("assignedDate", "desc"), limit(1)));
+        if (snapshot.empty) { currentPlanId = null; populatePlanForm(null); } else { const doc = snapshot.docs[0]; currentPlanId = doc.id; populatePlanForm(doc.data()); }
+      }
+
+      function populatePlanForm(planData) {
+          if (!planData) { ["planType", "workoutName", "exerciseItems", "dietGoal", "mealItems", "planNotes"].forEach(id => document.getElementById(id).value = ""); togglePlanFields(''); return; }
+          const hasWorkout = planData.workout?.exercises?.length > 0;
+          const hasDiet = planData.diet?.meals?.length > 0;
+          let planType = hasWorkout && hasDiet ? "both" : hasWorkout ? "workout" : hasDiet ? "diet" : "";
+          document.getElementById("planType").value = planType;
+          document.getElementById("planNotes").value = planData.notes || "";
+          document.getElementById("workoutName").value = planData.workout?.name || "";
+          document.getElementById("exerciseItems").value = planData.workout?.exercises?.map(ex => `${ex.name || ''} | ${ex.details || ''} | ${ex.weight || ''}`).join('\n') || "";
+          document.getElementById("dietGoal").value = planData.diet?.goal || "";
+          document.getElementById("mealItems").value = planData.diet?.meals?.map(m => `${m.meal || ''} | ${m.time || ''} | ${m.items || ''} | ${m.calories || ''}`).join('\n') || "";
+          togglePlanFields(planType);
+      }
+      
+      window.togglePlanFields = (type) => { document.getElementById("exerciseFields").style.display = (type === "workout" || type === "both") ? "block" : "none"; document.getElementById("mealFields").style.display = (type === "diet" || type === "both") ? "block" : "none"; };
+      
+      window.assignBasicPlan = async () => { if (!currentMemberIdForPlan) return; const plan = { assignedBy: currentTrainerData.trainerId, assignedByName: `${currentTrainerData.firstName} ${currentTrainerData.lastName}`, notes: "General basic plan.", planType: "both", workout: { name: 'Full Body Basic', exercises: [ { name: 'Bench Press', details: '3x10', weight: '50kg', done: false }, { name: 'Squat', details: '3x10', weight: '60kg', done: false }, { name: 'Deadlift', details: '1x5', weight: '80kg', done: false } ] }, diet: { goal: 'General Fitness ~2200 kcal', meals: [ { meal: 'Breakfast', time: '8 AM', items: 'Oats, milk, banana', calories: '400 cal', done: false }, { meal: 'Lunch', time: '1 PM', items: '150g Chicken, Rice, Salad', calories: '600 cal', done: false } ] } }; await saveOrUpdatePlan(plan); };
+      
+      window.saveOrUpdatePlan = async function (predefinedPlan = null) {
+        if (!currentMemberIdForPlan) return;
+        let planPayload = predefinedPlan;
+        if (!planPayload) {
+            const planType = document.getElementById("planType").value;
+            if (!planType) { showNotification("Please select a Plan Type!"); return; }
+            planPayload = { assignedBy: currentTrainerData.trainerId, assignedByName: `${currentTrainerData.firstName} ${currentTrainerData.lastName}`, notes: document.getElementById("planNotes").value.trim(), planType, workout: null, diet: null };
+            let hasContent = false;
+            if (planType === "workout" || planType === "both") { const items = document.getElementById("exerciseItems").value.trim(); if(items){ planPayload.workout = { name: document.getElementById("workoutName").value.trim() || 'Custom Workout', exercises: items.split('\n').filter(l=>l.trim()).map(l=>{const p=l.split('|').map(i=>i.trim()); return {name:p[0]||'',details:p[1]||'',weight:p[2]||'',done:false}}) }; hasContent=true; } }
+            if (planType === "diet" || planType === "both") { const items = document.getElementById("mealItems").value.trim(); if(items){ planPayload.diet = { goal: document.getElementById("dietGoal").value.trim() || 'General Diet', meals: items.split('\n').filter(l=>l.trim()).map(l=>{const p=l.split('|').map(i=>i.trim()); return {meal:p[0]||'',time:p[1]||'',items:p[2]||'',calories:p[3]||'',done:false}}) }; hasContent=true; } }
+            if (!hasContent) { showNotification("A plan must have at least one item."); return; }
+        }
+        try { const memberUid = allMemberMap[currentMemberIdForPlan]; if (currentPlanId) { await updateDoc(doc(db, "members", memberUid, "assigned_plans", currentPlanId), { ...planPayload, updatedDate: serverTimestamp() }); showNotification(`Updated plan for ${currentMemberIdForPlan}!`); } else { const newPlan = await addDoc(collection(db, "members", memberUid, "assigned_plans"), { ...planPayload, assignedDate: serverTimestamp() }); currentPlanId = newPlan.id; showNotification(`Assigned new plan to ${currentMemberIdForPlan}!`); } findMemberAndShowPlans(); } catch (error) { showNotification(`Error saving plan: ${error.message}`); }
+      };
+
+      // CHAT LOGIC FOR FLOATING MODAL
+
+      function setupConversationListener() {
+        if (conversationUnsubscribe) conversationUnsubscribe(); if (!currentTrainerData || allMembers.length === 0) return;
+        // Query chats where trainer is a participant
+        const q = query(collection(db, "chats"), where("participants", "array-contains", currentTrainerData.uid));
+        conversationUnsubscribe = onSnapshot(q, (snapshot) => {
+            let conversations = {};
+            // 1. Process existing chats
+            snapshot.forEach(doc => { 
+                const chat = { id: doc.id, ...doc.data() };
+                // Find the member's UID (the one that is not the trainer's UID)
+                const memberUid = chat.participants.find(p => p !== currentTrainerData.uid); 
+                if (memberUid && memberUidToDataMap[memberUid]) { 
+                    conversations[memberUid] = { 
+                        ...memberUidToDataMap[memberUid], 
+                        lastMessage: chat.lastMessage, 
+                        // Get unread count for the trainer
+                        unreadCount: chat[`unreadCount_${currentTrainerData.uid}`] || 0 
+                    }; 
+                } 
+            });
+            // 2. Add members with no messages yet (sorted by last message timestamp)
+            allMembers.forEach(member => { 
+                if (!conversations[member.id]) { 
+                    conversations[member.id] = { 
+                        ...member, 
+                        lastMessage: null, 
+                        unreadCount: 0 
+                    }; 
+                } 
+            });
+            // 3. Sort by last message time
+            const sorted = Object.values(conversations).sort((a, b) => (b.lastMessage?.timestamp?.toMillis() || 0) - (a.lastMessage?.timestamp?.toMillis() || 0));
+            renderConversationList(sorted);
+        });
+      }
+
+    function renderConversationList(list) {
+        const listEl = document.getElementById("conversationList");
+        if (list.length === 0) { listEl.innerHTML = `<div class="no-results"><p>No members found.</p></div>`; return; }
+        listEl.innerHTML = list.map(m => {
+            const fullName = `${m.firstName || ''} ${m.lastName || ''}`, initials = (m.firstName||'M')[0] + (m.lastName||'')[0];
+            const activeClass = (currentChatId && currentChatId.includes(m.id)) ? 'active' : '';
+            return `<div class="member-chat-card ${activeClass}" id="conv-${m.id}" onclick="openChat('${m.id}', '${fullName}')">
+                        <div class="member-avatar" style="width: 40px; height: 40px;">${initials}</div>
+                        <div class="member-details">
+                            <div class="member-name">${fullName}</div>
+                            <div class="member-last-message" style="color: ${activeClass ? 'white' : 'var(--text-color-light)'};">${m.lastMessage?.text || "No messages yet."}</div>
+                        </div>
+                        ${m.unreadCount > 0 ? `<div class="unread-badge">${m.unreadCount}</div>` : ''}
+                    </div>`;
+        }).join('');
+    }
+
+      window.openChat = async function(memberUid, memberName) {
+        if (!currentTrainerData) return;
+
+        // 1. Close previous chat and set up new IDs
+        if (chatMessageUnsubscribe) chatMessageUnsubscribe();
+        currentChatRecipientId = memberUid; // The recipient is the member
+        currentChatId = [memberUid, currentTrainerData.uid].sort().join('_');
+
+        // 2. Update UI for the floating modal
+        document.getElementById('chatContainer').classList.add('active');
+        document.getElementById('chatMemberName').textContent = `Chat with ${memberName}`;
+        
+        // 3. Visually update the conversation list to show active chat
+        document.querySelectorAll('.member-chat-card').forEach(i => i.classList.remove('active')); 
+        const el = document.getElementById(`conv-${memberUid}`); 
+        if (el) el.classList.add('active');
+
+        // 4. Reset unread count for the trainer (current user)
+        await setDoc(doc(db, 'chats', currentChatId), { 
+            [`unreadCount_${currentTrainerData.uid}`]: 0 
+        }, { merge: true });
+
+        // 5. Setup live messages listener
+        const messagesDiv = document.getElementById('chatMessages'); 
+        messagesDiv.innerHTML = '<p class="loading-row">Loading messages...</p>';
+        
+        chatMessageUnsubscribe = onSnapshot(query(collection(db, 'chats', currentChatId, 'messages'), orderBy('timestamp', 'asc')), (snapshot) => {
+            messagesDiv.innerHTML = snapshot.empty ? '<p style="text-align: center; color: #999;">Start the conversation!</p>' : '';
+            snapshot.forEach(msgDoc => {
+                const msg = msgDoc.data();
+                const isSent = msg.senderId === currentTrainerData.uid;
+                const member = memberUidToDataMap[memberUid];
+                const memberInitials = member ? (member.firstName||'')[0] + (member.lastName||'')[0] : 'M';
+                
+                // Use memberInitials for the received message avatar
+                const avatarHTML = !isSent ? `<div class="member-avatar" style="width: 36px; height: 36px; background: var(--info-color);">${memberInitials}</div>` : ''; 
+                
+                messagesDiv.innerHTML += `
+                    <div class="message-wrapper ${isSent ? 'sent' : 'received'}">
+                        ${!isSent ? avatarHTML : ''}
+                        <div class="message ${isSent ? 'sent' : 'received'}">
+                            <div>${msg.text}</div>
+                            <div class="message-time">${formatTime(msg.timestamp)}</div>
+                        </div>
+                        ${isSent ? `<button class="delete-msg-btn" onclick="confirmDeleteChatMessage('${msgDoc.id}')"><i class="fas fa-trash-alt"></i></button>` : ''}
+                    </div>`;
+            });
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        });
+      }
+
+      window.closeChatBox = function() {
+        if (chatMessageUnsubscribe) chatMessageUnsubscribe();
+        currentChatId = null;
+        currentChatRecipientId = null;
+        document.getElementById('chatContainer').classList.remove('active');
+        document.querySelectorAll('.member-chat-card').forEach(i => i.classList.remove('active'));
+        // Rerender the chat list to update the unread count displayed on the sidebar
+        setupConversationListener(); 
+      }
+
+      window.sendChatMessage = async function() {
+        const input = document.getElementById('chatMessageInput');
+        const text = input.value.trim();
+        const recipientUid = currentChatRecipientId; // The member's UID
+        if (text === '' || !currentChatId || !recipientUid) return;
+        const payload = { text, senderId: currentTrainerData.uid, timestamp: serverTimestamp() };
+        try {
+            await addDoc(collection(db, 'chats', currentChatId, 'messages'), payload);
+            await setDoc(doc(db, 'chats', currentChatId), { 
+                participants: [currentTrainerData.uid, recipientUid], 
+                lastMessage: payload, 
+                // Increment the member's unread count
+                [`unreadCount_${recipientUid}`]: increment(1) 
+            }, { merge: true });
+            input.value = ''; // Clear the input after sending
+        } catch (error) { showNotification("Failed to send message."); console.error(error); }
+      }
+
+    let messageToDeleteId = null; const confirmModal = document.getElementById('confirmModalOverlay');
+    window.confirmDeleteChatMessage = (id) => { messageToDeleteId = id; confirmModal.style.display = 'flex'; };
+    document.getElementById('confirmBtnYes').onclick = async () => { if (messageToDeleteId && currentChatId) await deleteDoc(doc(db, 'chats', currentChatId, 'messages', messageToDeleteId)); closeConfirmModal(); };
+    document.getElementById('confirmBtnNo').onclick = () => closeConfirmModal();
+    function closeConfirmModal() { messageToDeleteId = null; confirmModal.style.display = 'none'; }
+    
+      
+    window.searchMembersForChat = (query) => { 
+        const term = query.toLowerCase().trim(); 
+        const allConversations = Object.values(memberUidToDataMap).map(m => ({ ...m, unreadCount: 0 })); // Simplified list
+        if (!term) { 
+            setupConversationListener(); 
+            return; 
+        } 
+        if (conversationUnsubscribe) conversationUnsubscribe(); 
+        const results = allConversations.filter(m => `${(m.firstName || '').toLowerCase()} ${(m.lastName || '').toLowerCase()}`.includes(term)); 
+        renderConversationList(results); 
+    }
+    </script>
+</body>
+</html>

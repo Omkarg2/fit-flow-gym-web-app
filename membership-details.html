@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Membership Details - FitFlow</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+      color: #2c3e50;
+    }
+
+    .form-container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+      overflow: hidden;
+      animation: slideUp 0.6s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-header {
+      background: linear-gradient(135deg, #2c3e50, #34495e);
+      color: white;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    .form-title {
+      font-size: 2rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .form-subtitle {
+      opacity: 0.9;
+      font-size: 1rem;
+    }
+
+    .form-content {
+      padding: 2.5rem;
+    }
+
+    .step-indicator {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 2rem;
+    }
+
+    .step {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #e9ecef;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      color: #6c757d;
+      margin: 0 0.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .step.active {
+      background: #3498db;
+      color: white;
+    }
+
+    .step.completed {
+      background: #27ae60;
+      color: white;
+    }
+
+    .form-section {
+      display: none;
+      animation: fadeIn 0.4s ease-in;
+    }
+
+    .form-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #2c3e50;
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+
+    .membership-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .membership-option {
+      border: 2px solid #e9ecef;
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: white;
+    }
+
+    .membership-option:hover {
+      border-color: #3498db;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(52, 152, 219, 0.2);
+    }
+
+    .membership-option.selected {
+      border-color: #3498db;
+      background: #f8fffe;
+      box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+    }
+
+    .option-duration {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #2c3e50;
+      margin-bottom: 0.5rem;
+    }
+
+    .option-period {
+      color: #7f8c8d;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    .option-price {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #27ae60;
+    }
+
+    .option-benefits {
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      color: #6c757d;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 600;
+      color: #2c3e50;
+      margin-bottom: 0.5rem;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 2px solid #e9ecef;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.2s ease;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: #3498db;
+    }
+
+    .form-select {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 2px solid #e9ecef;
+      border-radius: 8px;
+      font-size: 1rem;
+      background: white;
+      cursor: pointer;
+    }
+
+    .payment-status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .payment-status {
+      border: 2px solid #e9ecef;
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .payment-status:hover {
+      border-color: #3498db;
+    }
+
+    .payment-status.selected {
+      border-color: #3498db;
+      background: #f8fffe;
+    }
+
+    .payment-icon {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .payment-label {
+      font-weight: 600;
+      color: #2c3e50;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .button-group {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .btn {
+      padding: 0.75rem 2rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #3498db, #2980b9);
+      color: white;
+      box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(52, 152, 219, 0.4);
+    }
+
+    .btn-secondary {
+      background: #6c757d;
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background: #5a6268;
+    }
+
+    .btn:disabled {
+      background: #e9ecef;
+      color: #6c757d;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .error-message {
+      color: #e74c3c;
+      font-size: 0.875rem;
+      margin-top: 0.25rem;
+      display: none;
+    }
+
+    .success-message {
+      background: #d4edda;
+      color: #155724;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    /* Installment specific styles */
+    .installment-details {
+      background: #f8f9fa;
+      border: 2px solid #e9ecef;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-top: 1rem;
+    }
+
+    .installment-details h4 {
+      color: #2c3e50;
+      margin-bottom: 1rem;
+      font-size: 1.1rem;
+    }
+
+    .installment-summary {
+      background: #e8f5e8;
+      border-left: 4px solid #27ae60;
+      padding: 1rem;
+      margin-top: 1rem;
+      border-radius: 4px;
+    }
+
+    .installment-summary h5 {
+      color: #27ae60;
+      margin-bottom: 0.5rem;
+    }
+
+    .installment-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.25rem;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+      .form-container {
+        margin: 0;
+        border-radius: 12px;
+      }
+
+      .form-content {
+        padding: 2rem 1.5rem;
+      }
+
+      .membership-options {
+        grid-template-columns: 1fr;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .button-group {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="form-container">
+    <div class="form-header">
+      <h1 class="form-title">Complete Your Membership</h1>
+      <p class="form-subtitle">Help us personalize your FitFlow experience</p>
+    </div>
+    
+    <div class="form-content">
+      <div class="step-indicator">
+        <div class="step active" id="step1">1</div>
+        <div class="step" id="step2">2</div>
+        <div class="step" id="step3">3</div>
+      </div>
+
+      <form id="membershipForm">
+        <!-- Step 1: Membership Plan -->
+        <div class="form-section active" id="section1">
+          <h2 class="section-title">Choose Your Membership Plan</h2>
+          
+          <div class="membership-options">
+            <div class="membership-option" data-duration="1" data-price="1500">
+              <div class="option-duration">Monthly</div>
+              <div class="option-period">1 Month</div>
+              <div class="option-price">₹1,500</div>
+              <div class="option-benefits">Perfect for beginners</div>
+            </div>
+            
+            <div class="membership-option" data-duration="3" data-price="4000">
+              <div class="option-duration">Quarterly</div>
+              <div class="option-period">3 Months</div>
+              <div class="option-price">₹4,000</div>
+              <div class="option-benefits">Save ₹500 • Popular choice</div>
+            </div>
+            
+            <div class="membership-option" data-duration="6" data-price="7500">
+              <div class="option-duration">Half-Yearly</div>
+              <div class="option-period">6 Months</div>
+              <div class="option-price">₹7,500</div>
+              <div class="option-benefits">Save ₹1,500 • Best value</div>
+            </div>
+            
+            <div class="membership-option" data-duration="12" data-price="14000">
+              <div class="option-duration">Yearly</div>
+              <div class="option-period">12 Months</div>
+              <div class="option-price">₹14,000</div>
+              <div class="option-benefits">Save ₹4,000 • Maximum savings</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Membership Details -->
+        <div class="form-section" id="section2">
+          <h2 class="section-title">Membership Details</h2>
+          
+          <div class="form-group">
+            <label class="form-label">When did you join the gym?</label>
+            <input type="date" class="form-input" id="joinDate" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Preferred Workout Time</label>
+            <select class="form-select" id="workoutTime" required>
+              <option value="">Select preferred time</option>
+              <option value="early-morning">Early Morning (5:00 AM - 8:00 AM)</option>
+              <option value="morning">Morning (8:00 AM - 12:00 PM)</option>
+              <option value="afternoon">Afternoon (12:00 PM - 5:00 PM)</option>
+              <option value="evening">Evening (5:00 PM - 9:00 PM)</option>
+              <option value="night">Night (9:00 PM - 11:00 PM)</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Fitness Goal</label>
+              <select class="form-select" id="fitnessGoal" required>
+                <option value="">Select your goal</option>
+                <option value="weight-loss">Weight Loss</option>
+                <option value="muscle-gain">Muscle Gain</option>
+                <option value="general-fitness">General Fitness</option>
+                <option value="strength-training">Strength Training</option>
+                <option value="endurance">Endurance</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Experience Level</label>
+              <select class="form-select" id="experienceLevel" required>
+                <option value="">Select experience</option>
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Payment Information -->
+        <div class="form-section" id="section3">
+          <h2 class="section-title">Payment Information</h2>
+          
+          <div class="form-group">
+            <label class="form-label">Payment Status</label>
+            <div class="payment-status-grid">
+              <div class="payment-status" data-status="paid">
+                <div class="payment-icon">✅</div>
+                <div class="payment-label">Paid</div>
+              </div>
+              <div class="payment-status" data-status="pending">
+                <div class="payment-icon">⏳</div>
+                <div class="payment-label">Pending</div>
+              </div>
+              <div class="payment-status" data-status="installment">
+                <div class="payment-icon">💳</div>
+                <div class="payment-label">Installment</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Payment Method</label>
+              <select class="form-select" id="paymentMethod" required>
+                <option value="">Select payment method</option>
+                <option value="cash">Cash</option>
+                <option value="card">Debit/Credit Card</option>
+                <option value="upi">UPI</option>
+                <option value="bank-transfer">Bank Transfer</option>
+                <option value="online">Online Payment</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Amount Paid (₹)</label>
+              <input type="number" class="form-input" id="amountPaid" placeholder="Enter amount" required>
+            </div>
+          </div>
+
+          <!-- Installment Details Section -->
+          <div class="installment-details" id="installmentDetails" style="display: none;">
+            <h4>Installment Plan Details</h4>
+            
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Number of Installments</label>
+                <select class="form-select" id="installmentCount">
+                  <option value="">Select installments</option>
+                  <option value="2">2 Installments</option>
+                  <option value="3">3 Installments</option>
+                  <option value="4">4 Installments</option>
+                  <option value="6">6 Installments</option>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label class="form-label">Next Installment Date</label>
+                <input type="date" class="form-input" id="nextInstallmentDate">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Installment Amount (₹)</label>
+                <input type="number" class="form-input" id="installmentAmount" placeholder="Amount per installment" readonly>
+              </div>
+              
+              <div class="form-group">
+                <label class="form-label">Remaining Balance (₹)</label>
+                <input type="number" class="form-input" id="remainingBalance" placeholder="Remaining balance" readonly>
+              </div>
+            </div>
+
+            <!-- Installment Summary -->
+            <div class="installment-summary" id="installmentSummary" style="display: none;">
+              <h5>Installment Summary</h5>
+              <div class="installment-item">
+                <span>Total Membership:</span>
+                <span id="summaryTotal">₹0</span>
+              </div>
+              <div class="installment-item">
+                <span>Amount Paid Today:</span>
+                <span id="summaryPaid">₹0</span>
+              </div>
+              <div class="installment-item">
+                <span>Remaining Balance:</span>
+                <span id="summaryRemaining">₹0</span>
+              </div>
+              <div class="installment-item">
+                <span>Next Payment:</span>
+                <span id="summaryNext">Not set</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Additional Notes (Optional)</label>
+            <textarea class="form-input" id="additionalNotes" rows="3" placeholder="Any special requirements or notes..."></textarea>
+          </div>
+        </div>
+      </form>
+
+      <div class="success-message" id="successMessage">
+        <strong>Success!</strong> Your membership details have been saved. Redirecting to your dashboard...
+      </div>
+
+      <div class="button-group">
+        <button type="button" class="btn btn-secondary" id="prevBtn" onclick="previousStep()" style="display: none;">Previous</button>
+        <button type="button" class="btn btn-primary" id="nextBtn" onclick="nextStep()">Next</button>
+        <button type="button" class="btn btn-primary" id="submitBtn" onclick="submitForm()" style="display: none;">Get Started</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
+    import { getFirestore, doc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB4Ry5uBQBlw7JxWQ7nMVwB1QCor0MMCBY",
+      authDomain: "fit-flow-80f47.firebaseapp.com",
+      projectId: "fit-flow-80f47",
+      storageBucket: "fit-flow-80f47.firebasestorage.app",
+      messagingSenderId: "287493119087",
+      appId: "1:287493119087:web:0c4b47aa5ff7de4bcf019a"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth();
+    const db = getFirestore();
+
+    let currentStep = 1;
+    let selectedMembership = null;
+    let selectedPaymentStatus = null;
+    let currentUser = null;
+
+    // Check if user is authenticated
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        currentUser = user;
+      } else {
+        window.location.href = 'index.html';
+      }
+    });
+
+    // Membership option selection
+    document.querySelectorAll('.membership-option').forEach(option => {
+      option.addEventListener('click', function() {
+        document.querySelectorAll('.membership-option').forEach(opt => opt.classList.remove('selected'));
+        this.classList.add('selected');
+        selectedMembership = {
+          duration: parseInt(this.dataset.duration),
+          price: parseInt(this.dataset.price),
+          type: this.querySelector('.option-duration').textContent
+        };
+        
+        // Auto-fill amount paid if payment status is not installment
+        if (selectedPaymentStatus !== 'installment') {
+          document.getElementById('amountPaid').value = selectedMembership.price;
+        }
+        
+        // Update installment calculations if in installment mode
+        if (selectedPaymentStatus === 'installment') {
+          calculateInstallments();
+        }
+      });
+    });
+
+    // Payment status selection
+    document.querySelectorAll('.payment-status').forEach(status => {
+      status.addEventListener('click', function() {
+        document.querySelectorAll('.payment-status').forEach(stat => stat.classList.remove('selected'));
+        this.classList.add('selected');
+        selectedPaymentStatus = this.dataset.status;
+        
+        // Show/hide installment details
+        const installmentDetails = document.getElementById('installmentDetails');
+        if (selectedPaymentStatus === 'installment') {
+          installmentDetails.style.display = 'block';
+          // Set minimum next installment date to tomorrow
+          const tomorrow = new Date();
+          tomorrow.setDate(tomorrow.getDate() + 1);
+          document.getElementById('nextInstallmentDate').min = tomorrow.toISOString().split('T')[0];
+        } else {
+          installmentDetails.style.display = 'none';
+          // Auto-fill full amount if membership is selected
+          if (selectedMembership) {
+            document.getElementById('amountPaid').value = selectedMembership.price;
+          }
+        }
+      });
+    });
+
+    // Installment count change handler
+    document.getElementById('installmentCount').addEventListener('change', calculateInstallments);
+    document.getElementById('amountPaid').addEventListener('input', calculateInstallments);
+    document.getElementById('nextInstallmentDate').addEventListener('change', updateInstallmentSummary);
+
+    // Calculate installment amounts
+    function calculateInstallments() {
+      const installmentCount = parseInt(document.getElementById('installmentCount').value);
+      const amountPaid = parseFloat(document.getElementById('amountPaid').value) || 0;
+      
+      if (selectedMembership && installmentCount && amountPaid) {
+        const totalAmount = selectedMembership.price;
+        const remainingBalance = totalAmount - amountPaid;
+        const installmentAmount = Math.ceil(remainingBalance / installmentCount);
+        
+        document.getElementById('installmentAmount').value = installmentAmount;
+        document.getElementById('remainingBalance').value = remainingBalance;
+        
+        updateInstallmentSummary();
+      }
+    }
+
+    // Update installment summary
+    function updateInstallmentSummary() {
+      if (selectedMembership && selectedPaymentStatus === 'installment') {
+        const amountPaid = parseFloat(document.getElementById('amountPaid').value) || 0;
+        const remainingBalance = parseFloat(document.getElementById('remainingBalance').value) || 0;
+        const nextDate = document.getElementById('nextInstallmentDate').value;
+        
+        document.getElementById('summaryTotal').textContent = `₹${selectedMembership.price.toLocaleString()}`;
+        document.getElementById('summaryPaid').textContent = `₹${amountPaid.toLocaleString()}`;
+        document.getElementById('summaryRemaining').textContent = `₹${remainingBalance.toLocaleString()}`;
+        document.getElementById('summaryNext').textContent = nextDate ? new Date(nextDate).toLocaleDateString() : 'Not set';
+        
+        document.getElementById('installmentSummary').style.display = 'block';
+      }
+    }
+
+    // Set minimum date for join date (today)
+    document.getElementById('joinDate').max = new Date().toISOString().split('T')[0];
+
+    // Navigation functions
+    window.nextStep = function() {
+      if (validateStep(currentStep)) {
+        if (currentStep < 3) {
+          currentStep++;
+          showStep(currentStep);
+        }
+      }
+    }
+
+    window.previousStep = function() {
+      if (currentStep > 1) {
+        currentStep--;
+        showStep(currentStep);
+      }
+    }
+
+    function showStep(step) {
+      // Hide all sections
+      document.querySelectorAll('.form-section').forEach(section => {
+        section.classList.remove('active');
+      });
+      
+      // Show current section
+      document.getElementById(`section${step}`).classList.add('active');
+      
+      // Update step indicators
+      for (let i = 1; i <= 3; i++) {
+        const stepEl = document.getElementById(`step${i}`);
+        stepEl.classList.remove('active', 'completed');
+        if (i < step) {
+          stepEl.classList.add('completed');
+        } else if (i === step) {
+          stepEl.classList.add('active');
+        }
+      }
+      
+      // Update buttons
+      document.getElementById('prevBtn').style.display = step > 1 ? 'block' : 'none';
+      document.getElementById('nextBtn').style.display = step < 3 ? 'block' : 'none';
+      document.getElementById('submitBtn').style.display = step === 3 ? 'block' : 'none';
+    }
+
+    function validateStep(step) {
+      if (step === 1) {
+        if (!selectedMembership) {
+          alert('Please select a membership plan');
+          return false;
+        }
+      } else if (step === 2) {
+        const joinDate = document.getElementById('joinDate').value;
+        const workoutTime = document.getElementById('workoutTime').value;
+        const fitnessGoal = document.getElementById('fitnessGoal').value;
+        const experienceLevel = document.getElementById('experienceLevel').value;
+        
+        if (!joinDate || !workoutTime || !fitnessGoal || !experienceLevel) {
+          alert('Please fill in all required fields');
+          return false;
+        }
+      } else if (step === 3) {
+        if (!selectedPaymentStatus) {
+          alert('Please select payment status');
+          return false;
+        }
+        
+        const paymentMethod = document.getElementById('paymentMethod').value;
+        const amountPaid = document.getElementById('amountPaid').value;
+        
+        if (!paymentMethod || !amountPaid) {
+          alert('Please fill in payment details');
+          return false;
+        }
+        
+        if (selectedPaymentStatus === 'installment') {
+          const installmentCount = document.getElementById('installmentCount').value;
+          const nextInstallmentDate = document.getElementById('nextInstallmentDate').value;
+          
+          if (!installmentCount || !nextInstallmentDate) {
+            alert('Please complete installment details');
+            return false;
+          }
+
+          const amountPaidNum = parseFloat(amountPaid);
+          const totalPrice = selectedMembership.price;
+          
+          if (amountPaidNum >= totalPrice) {
+            alert('Amount paid cannot be equal to or greater than total membership price for installment plans');
+            return false;
+          }
+        }
+      }
+      return true;
+    }
+
+    window.submitForm = async function() {
+      if (!validateStep(3)) return;
+      
+      try {
+        const joinDate = new Date(document.getElementById('joinDate').value);
+        const membershipEndDate = new Date(joinDate);
+        membershipEndDate.setMonth(membershipEndDate.getMonth() + selectedMembership.duration);
+        
+        let nextInstallmentDate = null;
+        if (selectedPaymentStatus === 'installment') {
+          nextInstallmentDate = new Date(document.getElementById('nextInstallmentDate').value);
+        }
+        
+        const membershipData = {
+          // Membership details
+          membershipType: selectedMembership.type,
+          membershipDuration: selectedMembership.duration,
+          membershipPrice: selectedMembership.price,
+          joinDate: joinDate,
+          membershipEndDate: membershipEndDate,
+          workoutTime: document.getElementById('workoutTime').value,
+          fitnessGoal: document.getElementById('fitnessGoal').value,
+          experienceLevel: document.getElementById('experienceLevel').value,
+          
+          // Payment details
+          paymentStatus: selectedPaymentStatus,
+          paymentType: selectedPaymentStatus === 'installment' ? 'installment' : 'full',
+          paymentMethod: document.getElementById('paymentMethod').value,
+          amountPaid: parseFloat(document.getElementById('amountPaid').value),
+          lastPayment: serverTimestamp(),
+          additionalNotes: document.getElementById('additionalNotes').value,
+          
+          // Installment details (if applicable)
+          ...(selectedPaymentStatus === 'installment' && {
+            installmentCount: parseInt(document.getElementById('installmentCount').value),
+            installmentAmount: parseFloat(document.getElementById('installmentAmount').value),
+            nextInstallmentDate: nextInstallmentDate,
+            remainingBalance: parseFloat(document.getElementById('remainingBalance').value),
+            totalInstallments: parseInt(document.getElementById('installmentCount').value),
+            paidInstallments: 1, // First installment is being paid now
+            installmentSchedule: {
+              nextDueDate: nextInstallmentDate,
+              amountDue: parseFloat(document.getElementById('installmentAmount').value)
+            }
+          }),
+          
+          // Update timestamps
+          membershipUpdatedAt: serverTimestamp(),
+          profileCompleted: true,
+          membershipStatus: selectedPaymentStatus === 'paid' ? 'Active' : 
+                           selectedPaymentStatus === 'pending' ? 'Pending' : 'Active'
+        };
+        
+        // Update user document in Firestore
+        const userRef = doc(db, "members", currentUser.uid);
+        await updateDoc(userRef, membershipData);
+        
+        // Show success message
+        document.getElementById('successMessage').style.display = 'block';
+        document.querySelector('.button-group').style.display = 'none';
+        
+        // Clear the new user flag
+        sessionStorage.removeItem('newUserRegistration');
+        
+        // Redirect to dashboard after 2 seconds
+        setTimeout(() => {
+          window.location.href = 'dashboard.html';
+        }, 2000);
+        
+      } catch (error) {
+        console.error('Error saving membership data:', error);
+        alert('Error saving your information. Please try again.');
+      }
+    }
+
+    // Initialize form
+    showStep(1);
+  </script>
+</body>
+</html>

@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manager Dashboard - FitFlow</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <style>
+      /* --- DESIGN SYSTEM & BASE STYLES --- */
+      :root {
+        --primary-color: #34495e;
+        --primary-color-dark: #2c3e50;
+        --secondary-color: #3498db;
+        --secondary-color-dark: #2980b9;
+        --success-color: #27ae60;
+        --warning-color: #f39c12;
+        --danger-color: #e74c3c;
+        --text-color: #34495e;
+        --text-color-light: #7f8c8d;
+        --bg-color: #f8f9fa;
+        --bg-color-light: #ffffff;
+        --border-color: #eef2f7;
+        --shadow-color: rgba(110, 120, 130, 0.15);
+        --font-family: 'Poppins', sans-serif;
+        --border-radius: 16px;
+        --transition-speed: 0.3s;
+      }
+
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      
+      body {
+        font-family: var(--font-family);
+        background: var(--bg-color);
+        color: var(--text-color);
+        line-height: 1.6;
+      }
+
+      /* --- LOADER --- */
+      .loader-container {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: var(--bg-color-light);
+        display: flex; justify-content: center; align-items: center; z-index: 9999;
+      }
+      .loader {
+        width: 50px; height: 50px;
+        border: 5px solid var(--border-color);
+        border-top: 5px solid var(--primary-color);
+        border-radius: 50%; animation: spin 1s linear infinite;
+      }
+      @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+      /* --- HEADER & PROFILE DROPDOWN --- */
+      .header {
+        background: var(--bg-color-light);
+        box-shadow: 0 4px 20px var(--shadow-color);
+        position: sticky; top: 0; z-index: 1000;
+      }
+      .header-content {
+        max-width: 1400px; margin: 0 auto; padding: 1rem 2rem;
+        display: flex; justify-content: space-between; align-items: center;
+      }
+      .logo { font-size: 26px; font-weight: 700; color: var(--primary-color); }
+      .user-info { display: flex; align-items: center; gap: 15px; position: relative; }
+      .user-avatar {
+        width: 45px; height: 45px; border-radius: 50%;
+        background: var(--primary-color);
+        display: flex; align-items: center; justify-content: center;
+        color: white; font-weight: 600; font-size: 16px;
+        cursor: pointer; transition: all var(--transition-speed);
+        border: 2px solid var(--bg-color-light);
+      }
+      .user-avatar:hover { transform: scale(1.1); }
+
+      .profile-dropdown {
+        position: absolute; top: 65px; right: 0;
+        background: var(--bg-color-light); border-radius: var(--border-radius);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 320px;
+        opacity: 0; visibility: hidden; transform: translateY(-10px);
+        transition: all var(--transition-speed) ease; z-index: 2000; overflow: hidden;
+      }
+      .profile-dropdown.active { opacity: 1; visibility: visible; transform: translateY(0); }
+      .profile-dropdown::before {
+        content: ''; position: absolute; top: -8px; right: 25px;
+        width: 0; height: 0; border-left: 8px solid transparent;
+        border-right: 8px solid transparent; border-bottom: 8px solid var(--primary-color);
+      }
+      .profile-header { padding: 1.5rem; background: var(--primary-color); color: white; text-align: center; }
+      .profile-avatar-large {
+        width: 80px; height: 80px; border-radius: 50%;
+        background: white; color: var(--primary-color);
+        display: flex; align-items: center; justify-content: center;
+        margin: 0 auto 1rem; font-size: 32px; font-weight: bold;
+        border: 3px solid rgba(255,255,255,0.5);
+      }
+      .profile-name { font-size: 20px; font-weight: 600; margin-bottom: 0.25rem; }
+      .profile-id { font-size: 14px; opacity: 0.9; }
+      .profile-details { padding: 1rem; }
+      .profile-detail-item {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 0.75rem; border-radius: 8px; transition: background var(--transition-speed);
+      }
+      .profile-detail-item:hover { background: var(--bg-color); }
+      .profile-label { font-size: 14px; color: var(--text-color-light); font-weight: 500; }
+      .profile-value { font-size: 14px; color: var(--text-color); font-weight: 600; text-align: right; }
+      .profile-actions {
+        padding: 1rem; border-top: 1px solid var(--border-color);
+        display: flex; gap: 0.5rem; background: var(--bg-color);
+      }
+      .profile-btn {
+        flex: 1; padding: 12px; border: none; border-radius: 10px;
+        font-weight: 600; cursor: pointer; transition: all var(--transition-speed);
+        font-size: 14px; font-family: var(--font-family);
+      }
+      .profile-btn.edit { background: var(--bg-color-light); color: var(--text-color); border: 1px solid var(--border-color); }
+      .profile-btn.edit:hover { background: var(--border-color); }
+      .profile-btn.logout { background: var(--danger-color); color: white; }
+      .profile-btn.logout:hover { background: #c0392b; transform: translateY(-2px); }
+
+      /* --- MAIN LAYOUT & GENERIC STYLES --- */
+      .container { max-width: 1400px; margin: 2rem auto; padding: 0 2rem; }
+      .card {
+        background: var(--bg-color-light); padding: 2rem;
+        border-radius: var(--border-radius); box-shadow: 0 4px 25px var(--shadow-color);
+        border: 1px solid var(--border-color); margin-bottom: 2rem;
+      }
+      .section-title { font-size: 22px; font-weight: 600; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px; }
+      .section-title i { color: var(--primary-color); }
+
+      /* --- STATS GRID --- */
+      .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+      .stat-card {
+        background: var(--bg-color-light); padding: 1.5rem;
+        border-radius: var(--border-radius); box-shadow: 0 4px 25px var(--shadow-color);
+        transition: transform var(--transition-speed), box-shadow var(--transition-speed);
+        border: 1px solid var(--border-color); display: flex;
+      }
+      .stat-card:hover { transform: translateY(-5px); box-shadow: 0 8px 30px var(--shadow-color); }
+      .stat-icon-wrapper {
+        width: 48px; height: 48px; border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 22px; color: white; margin-right: 1rem;
+      }
+      .stat-content { display: flex; flex-direction: column; }
+      .stat-title { color: var(--text-color-light); font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+      .stat-value { font-size: 24px; font-weight: 600; color: var(--text-color); }
+      .stat-change { font-size: 13px; font-weight: 500; margin-top: 4px; color: var(--text-color-light); }
+      .bg-primary { background: var(--primary-color); }
+      .bg-success { background: var(--success-color); }
+      .bg-warning { background: var(--warning-color); }
+      .bg-info { background: var(--secondary-color); }
+
+      /* --- TABS & CONTROLS --- */
+      .tab-nav {
+        background: var(--bg-color-light); border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 2rem;
+        padding: 0.5rem; display: flex; gap: 0.5rem; border: 1px solid var(--border-color);
+      }
+      .tab-btn {
+        flex: 1; padding: 12px 16px; border: none; background: transparent;
+        cursor: pointer; font-weight: 600; color: var(--text-color-light);
+        border-radius: 8px; transition: all 0.3s ease; font-family: var(--font-family);
+      }
+      .tab-btn.active { background: var(--primary-color); color: white; box-shadow: 0 2px 10px rgba(52, 73, 94, 0.3); }
+      .tab-content { display: none; }
+      .tab-content.active { display: block; }
+      
+      .control-bar {
+        background: white; padding: 1rem 1.5rem; border-radius: 12px;
+        margin-bottom: 1.5rem; display: flex; gap: 1rem;
+        flex-wrap: wrap; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        border: 1px solid var(--border-color);
+      }
+      .search-box { flex: 1; min-width: 250px; }
+      .search-input, .form-input {
+        width: 100%; padding: 12px 16px; border: 1px solid #ddd;
+        border-radius: 10px; font-size: 14px; background: var(--bg-color);
+        transition: all 0.2s; font-family: var(--font-family);
+      }
+      .search-input:focus, .form-input:focus { outline: none; border-color: var(--secondary-color); background: white; }
+      .filter-select {
+        width: 100%; padding: 12px 16px; border: 1px solid #ddd;
+        border-radius: 10px; background: var(--text-color); color: white;
+        font-size: 14px; font-weight: 500; cursor: pointer;
+      }
+      .action-btn {
+        padding: 12px 20px; border: none; border-radius: 10px;
+        cursor: pointer; font-weight: 600; color: white;
+        font-size: 14px; transition: all var(--transition-speed);
+        background: var(--secondary-color); font-family: var(--font-family);
+      }
+      .action-btn:hover { background: var(--secondary-color-dark); transform: translateY(-2px); }
+
+      /* --- TABLES --- */
+      .table-container { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); overflow: auto; border: 1px solid var(--border-color); }
+      .data-table, .report-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+      .data-table th, .data-table td, .report-table th, .report-table td { padding: 14px 18px; border-bottom: 1px solid var(--border-color); text-align: left; }
+      .data-table th, .report-table th { background: var(--bg-color); font-weight: 600; color: var(--text-color); font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+      .data-table tbody tr:hover, .report-table tbody tr:hover { background: var(--bg-color); }
+      .member-avatar {
+        width: 36px; height: 36px; border-radius: 50%; background: var(--text-color);
+        display: inline-flex; align-items: center; justify-content: center;
+        color: white; font-weight: 500; font-size: 13px;
+        margin-right: 12px; vertical-align: middle;
+      }
+      .status-badge, .report-badge {
+        padding: 5px 12px; border-radius: 20px; font-size: 11px;
+        font-weight: 600; display: inline-block; text-transform: uppercase;
+      }
+      .status-active, .present-badge { background: #d5f4e6; color: #27ae60; }
+      .status-expired, .absent-badge { background: #fadbd8; color: #e74c3c; }
+      .status-warning { background: #fef9e7; color: #f39c12; }
+      .status-pending { background: #d6eaf8; color: #3498db; }
+      .status-installment { background: #e8f5e8; color: #16a085; }
+      .action-icons { display: flex; gap: 8px; }
+      .action-icon {
+        width: 32px; height: 32px; border-radius: 8px; border: none;
+        cursor: pointer; display: flex; align-items: center; justify-content: center;
+        font-size: 14px; transition: all var(--transition-speed);
+      }
+      .edit-icon { background: var(--bg-color); color: var(--secondary-color); }
+      .edit-icon:hover { background: var(--secondary-color); color: white; }
+      .delete-icon { background: var(--bg-color); color: var(--danger-color); }
+      .delete-icon:hover { background: var(--danger-color); color: white; }
+
+      /* --- PAYMENTS & STAFF GRID --- */
+      .payment-grid, .checkin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; }
+      .payment-card, .staff-card {
+        background: white; border-radius: var(--border-radius); box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        padding: 1.5rem; border: 1px solid var(--border-color);
+        transition: all var(--transition-speed);
+      }
+      .payment-card:hover, .staff-card:hover { transform: translateY(-5px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+      .payment-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color); }
+      .payment-member-info { display: flex; align-items: center; gap: 1rem; }
+      .payment-member-avatar {
+        width: 40px; height: 40px; border-radius: 50%; background: var(--text-color);
+        display: flex; align-items: center; justify-content: center;
+        color: white; font-weight: 500; font-size: 14px;
+      }
+      .payment-member-name { font-weight: 600; color: var(--text-color); font-size: 16px; }
+      .payment-member-id { font-size: 12px; color: var(--text-color-light); }
+      .payment-amount { font-size: 24px; font-weight: 700; color: var(--text-color); margin-bottom: 1rem; }
+      .payment-details { font-size: 14px; }
+      .payment-detail-row { display: flex; justify-content: space-between; margin-bottom: 0.5rem; }
+      .payment-detail-label { color: var(--text-color-light); }
+      .payment-detail-value { color: var(--text-color); font-weight: 500; }
+      .overdue-text { color: var(--danger-color); font-weight: 600; }
+      .expiring-soon-text { color: var(--warning-color); font-weight: 600; }
+      
+      .staff-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.5rem; }
+      .staff-avatar {
+        width: 70px; height: 70px; border-radius: 50%; background: var(--primary-color);
+        display: flex; align-items: center; justify-content: center;
+        color: white; font-weight: 600; font-size: 28px; margin-bottom: 0.5rem;
+      }
+      .staff-name { font-weight: 600; color: var(--text-color); font-size: 16px; }
+      .staff-role { font-size: 12px; color: var(--text-color-light); text-transform: uppercase; letter-spacing: 0.5px; }
+      .staff-attendance-controls { display: flex; gap: 0.5rem; margin-top: 1rem; width: 100%; }
+      .mark-btn {
+        flex: 1; padding: 10px 12px; border: none; border-radius: 8px;
+        font-weight: 600; cursor: pointer; transition: all 0.2s;
+        font-size: 12px; text-transform: uppercase; font-family: var(--font-family);
+      }
+      .present-btn { background: var(--success-color); color: white; }
+      .present-btn:hover { background: #229954; }
+      .absent-btn { background: var(--danger-color); color: white; }
+      .absent-btn:hover { background: #c0392b; }
+
+      /* --- OTHER SECTIONS & MODALS --- */
+      .no-results, .loading-row { text-align: center; padding: 2rem; color: #7f8c8d; }
+      .notification {
+        position: fixed; top: 80px; right: 20px; background: white;
+        padding: 1rem 1.5rem; border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.15); max-width: 300px;
+        border-left: 5px solid var(--success-color);
+        display: none; z-index: 2000; font-size: 15px; font-weight: 500;
+      }
+      .notification.show { display: block; animation: slideIn 0.3s ease; }
+      @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+      /* --- RESPONSIVE --- */
+      @media (max-width: 768px) {
+        .container, .header-content { padding: 0 1rem; }
+        .stats-grid, .payment-grid, .checkin-grid { grid-template-columns: 1fr; }
+        .tab-nav, .control-bar { flex-direction: column; align-items: stretch; }
+      }
+    </style>
+</head>
+<body>
+    <div class="loader-container" id="loader">
+      <div class="loader"></div>
+    </div>
+    <header class="header">
+      <div class="header-content">
+        <div class="logo">FitFlow Manager</div>
+        <div class="user-info">
+          <div style="text-align: right">
+            <div style="font-weight: 600; font-size: 14px" id="managerGymNameHeader">...</div>
+            <div style="font-size: 12px; color: #7f8c8d">Manager Account</div>
+          </div>
+          <div class="user-avatar" id="managerAvatar" onclick="toggleManagerProfileDropdown()">--</div>
+          <div class="profile-dropdown" id="managerProfileDropdown">
+            <div class="profile-header">
+              <div class="profile-avatar-large" id="profileAvatarLarge">--</div>
+              <div class="profile-name" id="profileFullName">...</div>
+              <div class="profile-id" id="profileGymName">...</div>
+            </div>
+            <div class="profile-details">
+              <div class="profile-detail-item"><span class="profile-label">First Name</span><span class="profile-value" id="managerFName">...</span></div>
+              <div class="profile-detail-item"><span class="profile-label">Last Name</span><span class="profile-value" id="managerLName">...</span></div>
+              <div class="profile-detail-item"><span class="profile-label">Gym Address</span><span class="profile-value" id="managerGymAddress">...</span></div>
+              <div class="profile-detail-item"><span class="profile-label">Email</span><span class="profile-value" id="managerEmail">...</span></div>
+              <div class="profile-detail-item"><span class="profile-label">Phone</span><span class="profile-value" id="managerPhone">...</span></div>
+              <div class="profile-detail-item"><span class="profile-label">Join Date</span><span class="profile-value" id="managerJoinDate">...</span></div>
+            </div>
+            <div class="profile-actions">
+              <button class="profile-btn edit" onclick="editProfile()">Edit Profile</button>
+              <button class="profile-btn logout" onclick="handleLogout()">Logout</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon-wrapper bg-warning"><i class="fas fa-hourglass-half"></i></div>
+          <div class="stat-content">
+            <div class="stat-title">Expiring Soon</div>
+            <div class="stat-value" id="expiringSoon">...</div>
+            <span class="stat-change">In next 7 days</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon-wrapper bg-danger"><i class="fas fa-file-invoice-dollar"></i></div>
+          <div class="stat-content">
+            <div class="stat-title">Payment Pending</div>
+            <div class="stat-value" id="paymentPending">...</div>
+            <span class="stat-change">Awaiting payment</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon-wrapper bg-info"><i class="fas fa-money-check-alt"></i></div>
+          <div class="stat-content">
+            <div class="stat-title">Installment Due</div>
+            <div class="stat-value" id="installmentDue">...</div>
+            <span class="stat-change">Pending installments</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon-wrapper bg-success"><i class="fas fa-user-check"></i></div>
+          <div class="stat-content">
+            <div class="stat-title">Staff Present</div>
+            <div class="stat-value" id="staffPresent">...</div>
+            <span class="stat-change" id="staffAttendanceChange">...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-nav">
+        <button class="tab-btn active" onclick="showTab('members', this)">Members</button>
+        <button class="tab-btn" onclick="showTab('payments', this)">Payments</button>
+        <button class="tab-btn" onclick="showTab('crowd', this)">Crowd Update</button>
+        <button class="tab-btn" onclick="showTab('staff', this)">Staff Attendance</button>
+        <button class="tab-btn" onclick="showTab('report', this)">Attendance Report</button>
+      </div>
+
+      <div id="members" class="tab-content active">
+        <div class="control-bar">
+          <div class="search-box"><input type="text" class="search-input" id="memberSearchInput" placeholder="Search by name, ID, or phone..." onkeyup="searchMembers(this.value)"/></div>
+          <button class="action-btn" onclick="showNotification('Add Member feature coming soon!')"><i class="fas fa-plus"></i> Add Member</button>
+        </div>
+        <div class="table-container">
+          <table class="data-table">
+            <thead><tr><th>Member</th><th>ID</th><th>Phone</th><th>Plan</th><th>Status</th><th>Join Date</th><th>Actions</th></tr></thead>
+            <tbody id="membersTableBody"><tr class="loading-row"><td colspan="7">Loading member data...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="payments" class="tab-content">
+        <div class="control-bar">
+          <div class="search-box"><input type="text" class="search-input" id="paymentSearchInput" placeholder="Search by member name or ID..." onkeyup="searchPayments(this.value)"/></div>
+          <select class="filter-select" id="paymentFilter" onchange="applyPaymentFilter(this.value)"><option value="all">All Members (0)</option></select>
+          <button class="action-btn" onclick="showNotification('Payment recording feature coming soon!')"><i class="fas fa-receipt"></i> Record Payment</button>
+        </div>
+        <div class="payment-grid" id="paymentGrid"><div class="loading-row"><p>Loading payment data...</p></div></div>
+      </div>
+
+      <div id="crowd" class="tab-content">
+        <div class="card">
+          <h2 class="section-title"><i class="fas fa-users"></i> Gym Crowd Management</h2>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            <div><label for="currentCapacity">Current Members</label><input type="number" id="currentCapacity" class="form-input" oninput="updateOccupancy()"/></div>
+            <div><label for="maxCapacity">Max Capacity</label><input type="number" id="maxCapacity" class="form-input" oninput="updateOccupancy()"/></div>
+          </div>
+          <div style="margin-top: 1.5rem;">
+            <label style="font-weight: 500;">Occupancy Rate: <span id="occupancyRateValue" style="font-weight: 700; color: var(--secondary-color);">0%</span></label>
+            <input type="range" id="occupancyRate" style="width: 100%;" oninput="updateOccupancyRate(this.value)"/>
+          </div>
+          <button id="updateCrowdBtn" class="action-btn" style="margin-top: 1rem; width: 100%;" onclick="updateCrowdData()">Update Crowd Status</button>
+        </div>
+      </div>
+
+      <div id="staff" class="tab-content">
+        <div class="checkin-grid" id="staffList"><div class="loading-row"><p>Loading staff data...</p></div></div>
+      </div>
+
+      <div id="report" class="tab-content">
+        <div class="card">
+          <h2 class="section-title"><i class="fas fa-chart-pie"></i> Daily Attendance Report</h2>
+          <div id="attendanceReport"><p class="loading-row">Loading attendance report...</p></div>
+        </div>
+      </div>
+
+      <div id="notificationToast" class="notification">
+        <span id="notificationMessage">Action was successful.</span>
+      </div>
+
+    <script type="module">
+        // All JavaScript remains the same as provided.
+        // The changes are purely stylistic in HTML and CSS.
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+        import {
+          getAuth,
+          onAuthStateChanged,
+          signOut,
+        } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
+        import {
+          getFirestore,
+          getDoc,
+          doc,
+          setDoc,
+          updateDoc,
+          serverTimestamp,
+          collection,
+          onSnapshot,
+          query,
+          orderBy,
+          getDocs,
+        } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyB4Ry5uBQBlw7JxWQ7nMVwB1QCor0MMCBY",
+          authDomain: "fit-flow-80f47.firebaseapp.com",
+          projectId: "fit-flow-80f47",
+          storageBucket: "fit-flow-80f47.firebasestorage.app",
+          messagingSenderId: "287493119087",
+          appId: "1:287493119087:web:0c4b47aa5ff7de4bcf019a",
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth();
+        const db = getFirestore();
+
+        let allMembers = [], filteredMembers = [], allPayments = [], filteredPayments = [], allStaff = [], currentFilter = "all";
+        let filterCounts = { all: 0, expiring: 0, expired: 0, pending: 0, installment: 0, active: 0, overdue: 0 };
+
+        function formatDate(timestamp) {
+          if (!timestamp) return "N/A";
+          const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+          return date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+        }
+        function formatTime(timestamp) {
+          if (!timestamp) return "N/A";
+          const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+          return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        }
+        function generateMemberId(userId) { return `FF${new Date().getFullYear()}${userId.substring(0, 6).toUpperCase()}`; }
+
+        function getMembershipPaymentInfo(member) {
+          if (!member.joinDate) return { status: "Unknown", class: "status-expired", daysUntilExpiry: null, isExpiring: false, isOverdue: false, isInstallmentDue: false, filterCategory: "expired", displayPaymentType: "Unknown" };
+          const joinDate = member.joinDate.toDate ? member.joinDate.toDate() : new Date(member.joinDate);
+          const membershipEndDate = member.membershipEndDate ? (member.membershipEndDate.toDate ? member.membershipEndDate.toDate() : new Date(member.membershipEndDate)) : (() => { const d = new Date(joinDate); d.setMonth(d.getMonth() + (member.membershipDuration || 1)); return d; })();
+          const diffDays = Math.ceil((membershipEndDate - new Date()) / 864e5);
+          let displayPaymentType = "Full Payment";
+          if (member.paymentStatus === "pending") displayPaymentType = "Payment Pending";
+          else if (member.paymentType === "installment" || member.paymentStatus === "installment") displayPaymentType = "Installment";
+          const isInstallmentDue = (member.paymentType === "installment" || member.paymentStatus === "installment") && member.nextInstallmentDate && new Date(member.nextInstallmentDate.toDate ? member.nextInstallmentDate.toDate() : member.nextInstallmentDate) <= new Date();
+          let status, statusClass, isExpiring = false, isOverdue = false, filterCategory;
+          if (member.paymentStatus === "pending") { status = "Payment Pending"; statusClass = "status-pending"; filterCategory = "pending"; }
+          else if (isInstallmentDue) { status = "Installment Due"; statusClass = "status-installment"; filterCategory = "installment"; }
+          else if (diffDays < -30) { status = "Expired (Overdue)"; statusClass = "status-expired"; isOverdue = true; filterCategory = "overdue"; }
+          else if (diffDays < 0) { status = "Expired"; statusClass = "status-expired"; isOverdue = true; filterCategory = "expired"; }
+          else if (diffDays <= 7) { status = "Expiring Soon"; statusClass = "status-warning"; isExpiring = true; filterCategory = "expiring"; }
+          else { status = "Active"; statusClass = "status-active"; filterCategory = "active"; }
+          return { status, class: statusClass, daysUntilExpiry: diffDays, isExpiring, isOverdue, isInstallmentDue, filterCategory, membershipEndDate, displayPaymentType };
+        }
+
+        function setupMembersListener() {
+          onSnapshot(query(collection(db, "members"), orderBy("joinDate", "desc")), (snapshot) => {
+              allMembers = []; allPayments = [];
+              filterCounts = { all: 0, expiring: 0, expired: 0, pending: 0, installment: 0, active: 0, overdue: 0 };
+              snapshot.forEach((doc) => {
+                const member = { id: doc.id, ...doc.data() };
+                allMembers.push(member);
+                const paymentInfo = getMembershipPaymentInfo(member);
+                const payment = { id: doc.id, firstName: member.firstName || "Unknown", lastName: member.lastName || "", memberId: member.memberId || generateMemberId(member.id), membershipType: member.membershipType || "Basic", amountPaid: member.amountPaid || 0, paymentMethod: member.paymentMethod || "N/A", paymentStatus: member.paymentStatus || "unknown", displayPaymentType: paymentInfo.displayPaymentType, joinDate: member.joinDate, membershipEndDate: paymentInfo.membershipEndDate, lastPayment: member.lastPayment || member.joinDate, nextInstallmentDate: member.nextInstallmentDate, daysUntilExpiry: paymentInfo.daysUntilExpiry, isExpiring: paymentInfo.isExpiring, isOverdue: paymentInfo.isOverdue, isInstallmentDue: paymentInfo.isInstallmentDue, filterCategory: paymentInfo.filterCategory };
+                allPayments.push(payment);
+                filterCounts[paymentInfo.filterCategory]++;
+              });
+              filterCounts.all = allPayments.length;
+              filteredMembers = [...allMembers]; filteredPayments = [...allPayments];
+              updateMembersTable(); updatePaymentsGrid(); updateMemberStats(); updateFilterCounts();
+              if (currentFilter !== "all") applyPaymentFilter(currentFilter);
+            }, (error) => showNotification("Error loading member data"));
+        }
+
+        function updateMembersTable() {
+          const tableBody = document.getElementById("membersTableBody");
+          if (filteredMembers.length === 0) { tableBody.innerHTML = `<tr class="no-results"><td colspan="7">No members found</td></tr>`; return; }
+          tableBody.innerHTML = filteredMembers.map(member => {
+            const fullName = `${member.firstName || ""} ${member.lastName || ""}`.trim();
+            const initials = (member.firstName || "U")[0] + (member.lastName || "")[0];
+            const paymentInfo = getMembershipPaymentInfo(member);
+            return `<tr><td><span class="member-avatar">${initials}</span>${fullName}</td><td>${member.memberId || generateMemberId(member.id)}</td><td>${member.phone || "N/A"}</td><td>${member.membershipType || "Basic"}</td><td><span class="status-badge ${paymentInfo.class}">${paymentInfo.status}</span></td><td>${formatDate(member.joinDate)}</td><td><div class="action-icons"><button class="action-icon edit-icon" onclick="editMember('${member.memberId}')" title="Edit"><i class="fas fa-pencil-alt"></i></button><button class="action-icon delete-icon" onclick="deleteMember('${member.memberId}')" title="Delete"><i class="fas fa-trash-alt"></i></button></div></td></tr>`;
+          }).join("");
+        }
+        
+        function updatePaymentsGrid() {
+          const paymentGrid = document.getElementById("paymentGrid");
+          if (filteredPayments.length === 0) { paymentGrid.innerHTML = `<div class="no-results" style="grid-column: 1 / -1;"><p>No records found</p></div>`; return; }
+          paymentGrid.innerHTML = filteredPayments.map(payment => {
+            const fullName = `${payment.firstName} ${payment.lastName}`.trim();
+            const initials = (payment.firstName[0] || "U") + (payment.lastName[0] || "");
+            let statusBadge, statusClass;
+            switch(payment.filterCategory) { case "expired": statusBadge = "Expired"; statusClass = "status-expired"; break; case "expiring": statusBadge = "Expiring"; statusClass = "status-warning"; break; case "pending": statusBadge = "Pending"; statusClass = "status-pending"; break; case "installment": statusBadge = "Installment"; statusClass = "status-installment"; break; case "overdue": statusBadge = "Overdue"; statusClass = "status-expired"; break; default: statusBadge = "Active"; statusClass = "status-active"; }
+            let expiryText = payment.daysUntilExpiry != null ? (payment.isOverdue ? `<span class="overdue-text">${Math.abs(payment.daysUntilExpiry)} days overdue</span>` : payment.isExpiring ? `<span class="expiring-soon-text">${payment.daysUntilExpiry} days left</span>` : `${payment.daysUntilExpiry} days left`) : "";
+            return `<div class="payment-card"><div class="payment-header"><div class="payment-member-info"><div class="payment-member-avatar">${initials}</div><div><div class="payment-member-name">${fullName}</div><div class="payment-member-id">${payment.memberId}</div></div></div><span class="status-badge ${statusClass}">${statusBadge}</span></div><div class="payment-amount">₹${(payment.amountPaid || 0).toLocaleString()}</div><div class="payment-details"><div class="payment-detail-row"><span class="payment-detail-label">Plan:</span><span class="payment-detail-value">${payment.membershipType}</span></div><div class="payment-detail-row"><span class="payment-detail-label">Type:</span><span class="payment-detail-value">${payment.displayPaymentType}</span></div><div class="payment-detail-row"><span class="payment-detail-label">Expires:</span><span class="payment-detail-value">${formatDate(payment.membershipEndDate)}</span></div>${expiryText ? `<div class="payment-detail-row"><span class="payment-detail-label">Status:</span><span class="payment-detail-value">${expiryText}</span></div>` : ""}</div></div>`;
+          }).join("");
+        }
+
+        function updateMemberStats() {
+          filterCounts = { all: allPayments.length, expiring: allPayments.filter(p=>p.filterCategory==="expiring").length, expired: allPayments.filter(p=>p.filterCategory==="expired").length, pending: allPayments.filter(p=>p.filterCategory==="pending").length, installment: allPayments.filter(p=>p.filterCategory==="installment").length, active: allPayments.filter(p=>p.filterCategory==="active").length, overdue: allPayments.filter(p=>p.filterCategory==="overdue").length };
+          document.getElementById("expiringSoon").textContent = filterCounts.expiring;
+          document.getElementById("paymentPending").textContent = filterCounts.pending;
+          document.getElementById("installmentDue").textContent = filterCounts.installment;
+        }
+
+        function updateFilterCounts() {
+          const filterSelect = document.getElementById("paymentFilter");
+          filterSelect.innerHTML = `<option value="all">All (${filterCounts.all})</option><option value="expiring">Expiring Soon (${filterCounts.expiring})</option><option value="expired">Expired (${filterCounts.expired})</option><option value="pending">Pending (${filterCounts.pending})</option><option value="installment">Installment Due (${filterCounts.installment})</option><option value="active">Active (${filterCounts.active})</option><option value="overdue">Overdue (${filterCounts.overdue})</option>`;
+          filterSelect.value = currentFilter;
+        }
+
+        window.applyPaymentFilter = function (filterType) {
+          currentFilter = filterType;
+          const query = document.getElementById("paymentSearchInput").value.toLowerCase().trim();
+          let basePayments = (filterType === "all") ? [...allPayments] : allPayments.filter(p => p.filterCategory === filterType);
+          filteredPayments = query ? basePayments.filter(p => `${p.firstName.toLowerCase()} ${p.lastName.toLowerCase()}`.includes(query) || p.memberId.toLowerCase().includes(query)) : basePayments;
+          updatePaymentsGrid();
+        };
+        
+        window.searchMembers = function (query) {
+          const term = query.toLowerCase().trim();
+          filteredMembers = !term ? [...allMembers] : allMembers.filter(m => `${(m.firstName||"").toLowerCase()} ${(m.lastName||"").toLowerCase()}`.includes(term) || (m.memberId||generateMemberId(m.id)).toLowerCase().includes(term) || (m.phone||"").toLowerCase().includes(term));
+          updateMembersTable();
+        };
+        window.searchPayments = () => applyPaymentFilter(currentFilter);
+        
+        function updateManagerProfileUI(data) {
+          const { firstName = "Manager", lastName = "", email = "N/A", phone = "N/A", gymName = "FitFlow", gymAddress = "N/A", joinDate } = data;
+          document.getElementById("managerFName").textContent = firstName; document.getElementById("managerLName").textContent = lastName; document.getElementById("managerEmail").textContent = email; document.getElementById("managerPhone").textContent = phone; document.getElementById("managerGymAddress").textContent = gymAddress; document.getElementById("managerJoinDate").textContent = formatDate(joinDate);
+          const fullName = `${firstName} ${lastName}`.trim();
+          document.getElementById("managerGymNameHeader").textContent = gymName; document.getElementById("profileFullName").textContent = fullName; document.getElementById("profileGymName").textContent = gymName;
+          const initials = (firstName[0] || "M") + (lastName[0] || "");
+          document.getElementById("managerAvatar").textContent = initials; document.getElementById("profileAvatarLarge").textContent = initials;
+          document.getElementById("loader").style.display = "none";
+          setupMembersListener(); setupStaffListeners();
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          if (user) { getDoc(doc(db, "managers", user.uid)).then(docSnap => { if (docSnap.exists()) { updateManagerProfileUI(docSnap.data()); } else { window.location.href = "manager_login.html"; } }); }
+          else { window.location.href = "manager_login.html"; }
+        });
+
+        window.handleLogout = () => { signOut(auth).then(() => { window.location.href = "manager_login.html"; }); };
+        window.toggleManagerProfileDropdown = () => document.getElementById("managerProfileDropdown").classList.toggle("active");
+        window.showTab = function (tabId, btn) { document.querySelectorAll(".tab-content, .tab-btn").forEach(el=>el.classList.remove("active")); document.getElementById(tabId).classList.add("active"); btn.classList.add("active"); if (tabId === 'report') generateAttendanceReport(); };
+        window.editMember = (id) => showNotification(`Edit member ${id} coming soon!`);
+        window.deleteMember = (id) => showNotification(`Delete member ${id} coming soon!`);
+        window.editProfile = () => showNotification("Edit profile coming soon!");
+        window.showNotification = (msg) => { const t = document.getElementById("notificationToast"); document.getElementById("notificationMessage").textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 3000); };
+        
+        window.updateOccupancy = () => { const c = document.getElementById("currentCapacity").value, m = document.getElementById("maxCapacity").value; if (c && m > 0) { const r = (c / m) * 100; document.getElementById("occupancyRate").value = r; document.getElementById("occupancyRateValue").textContent = `${Math.round(r)}%`; }};
+        window.updateOccupancyRate = (val) => { document.getElementById("occupancyRateValue").textContent = `${val}%`; };
+        window.updateCrowdData = async () => { const c = document.getElementById("currentCapacity").value, m = document.getElementById("maxCapacity").value; if (c && m) { try { await setDoc(doc(db, "gym_status", "current_crowd"), { currentCapacity: parseInt(c), maxCapacity: parseInt(m), occupancyRate: Math.round((c / m) * 100), lastUpdated: serverTimestamp(), updatedBy: auth.currentUser.uid }, { merge: true }); showNotification("Crowd data updated!"); } catch (e) { showNotification("Error updating crowd data!"); } } else { showNotification("Please enter capacity values!"); } };
+        
+        let allTrainers = [];
+        function setupStaffListeners() {
+          onSnapshot(query(collection(db, "trainers"), orderBy("firstName")), (trainerSnapshot) => {
+            allTrainers = trainerSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            onSnapshot(query(collection(db, "trainer_checkins"), orderBy("lastUpdate", "desc")), (checkinSnapshot) => {
+              const today = new Date().toISOString().split("T")[0];
+              const checkinData = {};
+              checkinSnapshot.forEach(doc => { const data = doc.data(); if (data.date === today && !checkinData[data.trainerId]) { checkinData[data.trainerId] = data; } });
+              updateStaffList(checkinData); updateStaffPresentCount(checkinData);
+            });
+          });
+        }
+        
+        function updateStaffList(checkinData) {
+          const container = document.getElementById("staffList");
+          if (!container) return;
+          if (allTrainers.length === 0) { container.innerHTML = `<div class="loading-row"><p>No trainers found.</p></div>`; return; }
+          container.innerHTML = allTrainers.map(trainer => {
+            const status = checkinData[trainer.id] || { status: "checked-out" };
+            let statusText, statusClass;
+            if (status.status === 'available') { statusText = 'Available'; statusClass = 'status-active'; }
+            else if (status.status === 'busy') { statusText = 'Busy'; statusClass = 'status-warning'; }
+            else { statusText = 'Checked Out'; statusClass = 'status-expired'; }
+            const initials = (trainer.firstName[0] || "") + (trainer.lastName ? trainer.lastName[0] : "");
+            return `<div class="staff-card"><div class="staff-avatar">${initials}</div><div class="staff-info"><div class="staff-name">${trainer.firstName} ${trainer.lastName}</div><div class="staff-role">${trainer.specialty || "Trainer"}</div></div><div class="staff-status-container"><span class="status-badge ${statusClass}" id="status-badge-${trainer.id}">${statusText}</span></div><div class="staff-attendance-controls"><button class="mark-btn present-btn" onclick="toggleAttendance('${trainer.id}', 'present')">Present</button><button class="mark-btn absent-btn" onclick="toggleAttendance('${trainer.id}', 'absent')">Absent</button></div></div>`;
+          }).join("");
+        }
+        
+        window.toggleAttendance = async (trainerId, status) => {
+          const badge = document.getElementById(`status-badge-${trainerId}`);
+          if (!badge) return;
+          badge.textContent = "Updating..."; badge.className = "status-badge status-pending";
+          try {
+            const today = new Date().toISOString().split("T")[0];
+            const checkinRef = doc(db, "trainer_checkins", `${trainerId}_${today}`);
+            let updateData = { trainerId, date: today, lastUpdate: serverTimestamp() };
+            const docSnap = await getDoc(checkinRef);
+            if (status === 'present') { updateData.status = 'available'; if (!docSnap.exists() || docSnap.data().status === 'checked-out') { updateData.checkInTime = serverTimestamp(); updateData.checkOutTime = null; } }
+            else { updateData.status = 'checked-out'; if (!docSnap.exists() || docSnap.data().status !== 'checked-out') { updateData.checkOutTime = serverTimestamp(); } }
+            await setDoc(checkinRef, updateData, { merge: true });
+          } catch (e) { showNotification("Error updating attendance!"); }
+        };
+        
+        function updateStaffPresentCount(checkinData) {
+          const present = Object.values(checkinData).filter(c => c.status !== "checked-out").length;
+          const total = allTrainers.length;
+          document.getElementById("staffPresent").textContent = `${present}/${total}`;
+          document.getElementById("staffAttendanceChange").textContent = total > 0 ? `${(present/total*100).toFixed(0)}% present` : "0% present";
+        }
+        
+        async function generateAttendanceReport() {
+          const container = document.getElementById("attendanceReport");
+          container.innerHTML = '<p class="loading-row">Generating report...</p>';
+          try {
+            const checkins = await getDocs(collection(db, "trainer_checkins"));
+            const attendance = {};
+            const trainerStats = {};
+            checkins.forEach(doc => {
+              const { date, trainerId, status } = doc.data();
+              if (!attendance[date]) attendance[date] = {};
+              attendance[date][trainerId] = status;
+              if (!trainerStats[trainerId]) trainerStats[trainerId] = { present: 0, absent: 0 };
+              status !== 'checked-out' ? trainerStats[trainerId].present++ : trainerStats[trainerId].absent++;
+            });
+            const dates = Object.keys(attendance).sort().reverse();
+            container.innerHTML = `<table class="report-table"><thead><tr><th>Trainer</th>${dates.map(d=>`<th>${formatDate(d)}</th>`).join('')}<th>Present</th><th>Absent</th></tr></thead><tbody>${allTrainers.map(t=>{ const name = `${t.firstName} ${t.lastName}`, p = trainerStats[t.id]?.present||0, a = trainerStats[t.id]?.absent||0; return `<tr><td>${name}</td>${dates.map(d=>{ const s = attendance[d][t.id]; return s ? `<td><span class="report-badge ${s!=='checked-out'?'present-badge':'absent-badge'}">${s!=='checked-out'?'P':'A'}</span></td>` : `<td><span class="report-badge absent-badge">A</span></td>`; }).join('')}<td>${p}</td><td>${a}</td></tr>` }).join('')}</tbody></table>`;
+          } catch (e) { container.innerHTML = `<p class="no-results">Error generating report.</p>`; }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FitFlow - Member Dashboard</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js"></script>
+  <style>
+    :root {
+      --primary-color: #6a5af9;
+      --primary-color-dark: #5a4ff5;
+      --primary-color-light: #f1efff;
+      --secondary-color: #27ae60;
+      --warning-color: #f39c12;
+      --danger-color: #e74c3c;
+      --info-color: #3498db;
+      --text-color: #34495e;
+      --text-color-light: #7f8c8d;
+      --bg-color: #f8f9fa;
+      --bg-color-light: #ffffff;
+      --border-color: #eef2f7;
+      --shadow-color: rgba(110, 120, 130, 0.15);
+      --font-family: 'Poppins', sans-serif;
+      --border-radius: 16px;
+      --transition-speed: 0.3s;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: var(--font-family);
+      background: var(--bg-color);
+      color: var(--text-color);
+      line-height: 1.6;
+    }
+
+    .loader-container {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: var(--bg-color-light);
+      display: flex; justify-content: center; align-items: center;
+      z-index: 9999;
+    }
+    .loader {
+      width: 50px; height: 50px;
+      border: 5px solid var(--border-color);
+      border-top: 5px solid var(--primary-color);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    .offline-indicator {
+      background: var(--warning-color);
+      color: white; padding: 0.5rem 1rem; text-align: center;
+      font-size: 14px; font-weight: 500;
+    }
+
+    .header {
+      background: var(--bg-color-light);
+      box-shadow: 0 4px 20px var(--shadow-color);
+      position: sticky; top: 0; z-index: 1000;
+    }
+    .header-content {
+      max-width: 1400px; margin: 0 auto; padding: 1rem 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .logo { font-size: 26px; font-weight: 700; color: var(--primary-color); }
+    .user-info { display: flex; align-items: center; gap: 15px; }
+    .user-avatar {
+      width: 45px; height: 45px;
+      border-radius: 50%;
+      background: var(--primary-color);
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-weight: 600; font-size: 16px;
+      cursor: pointer; position: relative;
+      transition: all var(--transition-speed);
+      border: 2px solid var(--bg-color-light);
+    }
+    .user-avatar:hover { transform: scale(1.1); box-shadow: 0 0 10px var(--primary-color-light); }
+
+    .profile-dropdown {
+      position: absolute; top: 65px; right: 0;
+      background: var(--bg-color-light);
+      border-radius: var(--border-radius);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      width: 320px;
+      opacity: 0; visibility: hidden;
+      transform: translateY(-10px);
+      transition: all var(--transition-speed) ease;
+      z-index: 2000;
+      overflow: hidden;
+    }
+    .profile-dropdown.active { opacity: 1; visibility: visible; transform: translateY(0); }
+    .profile-dropdown::before {
+      content: ''; position: absolute; top: -8px; right: 25px;
+      width: 0; height: 0;
+      border-left: 8px solid transparent; border-right: 8px solid transparent;
+      border-bottom: 8px solid var(--primary-color);
+    }
+    .profile-header {
+      padding: 1.5rem;
+      background: var(--primary-color);
+      color: white; text-align: center;
+    }
+    .profile-avatar-large {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: white; color: var(--primary-color);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1rem;
+      font-size: 32px; font-weight: bold;
+      border: 3px solid rgba(255,255,255,0.5);
+    }
+    .profile-name { font-size: 20px; font-weight: 600; margin-bottom: 0.25rem; }
+    .profile-id { font-size: 14px; opacity: 0.9; }
+    .profile-details { padding: 1rem; }
+    .profile-detail-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.75rem; border-radius: 8px;
+      transition: background var(--transition-speed);
+    }
+    .profile-detail-item:hover { background: var(--bg-color); }
+    .profile-label { font-size: 14px; color: var(--text-color-light); font-weight: 500; }
+    .profile-value { font-size: 14px; color: var(--text-color); font-weight: 600; }
+    .profile-actions {
+      padding: 1rem; border-top: 1px solid var(--border-color);
+      display: flex; gap: 0.5rem;
+      background: var(--bg-color);
+    }
+    .profile-btn {
+      flex: 1; padding: 12px; border: none; border-radius: 8px;
+      font-weight: 600; cursor: pointer;
+      transition: all var(--transition-speed);
+      font-size: 14px;
+      font-family: var(--font-family);
+    }
+    .profile-btn.edit { background: var(--bg-color-light); color: var(--text-color); border: 1px solid var(--border-color); }
+    .profile-btn.edit:hover { background: var(--border-color); }
+    .profile-btn.logout { background: var(--danger-color); color: white; }
+    .profile-btn.logout:hover { background: #c0392b; transform: translateY(-2px); }
+
+    .container { max-width: 1400px; margin: 2rem auto; padding: 0 2rem; }
+    .section-title { font-size: 22px; font-weight: 600; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px; }
+    .section-title i { color: var(--primary-color); }
+    .card {
+      background: var(--bg-color-light);
+      padding: 2rem;
+      border-radius: var(--border-radius);
+      box-shadow: 0 4px 25px var(--shadow-color);
+      border: 1px solid var(--border-color);
+      margin-bottom: 2rem;
+      transition: transform var(--transition-speed), box-shadow var(--transition-speed);
+    }
+    .card:hover { transform: translateY(-5px); box-shadow: 0 8px 30px var(--shadow-color); }
+
+    .crowd-header { display: flex; justify-content: space-between; align-items: center; }
+    .section-meta { color: var(--text-color-light); font-size: 14px; }
+    .crowd-meter {
+      height: 35px; background: var(--border-color);
+      border-radius: 35px; overflow: hidden; position: relative;
+      margin: 1.5rem 0;
+    }
+    .crowd-fill {
+      height: 100%;
+      background-image: linear-gradient(45deg, var(--secondary-color), #58d68d);
+      transition: width 1s ease, background-image 0.5s ease;
+      display: flex; align-items: center; justify-content: flex-end;
+      padding-right: 15px; border-radius: 35px;
+    }
+    .crowd-percentage { color: white; font-weight: 600; font-size: 14px; }
+    .crowd-info {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;
+      text-align: center; padding: 1.5rem; background: var(--bg-color);
+      border-radius: 12px;
+    }
+    .crowd-stat-value { font-size: 28px; font-weight: 600; display: block; }
+    .crowd-stat-label { font-size: 13px; color: var(--text-color-light); text-transform: uppercase; }
+    .crowd-status {
+      margin-top: 1.5rem; padding: 1rem; border-radius: 12px;
+      display: flex; align-items: center; gap: 1rem;
+      transition: background-color var(--transition-speed);
+    }
+    .status-icon { font-size: 22px; }
+    .status-text { font-weight: 500; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+    .stat-card {
+      background: var(--bg-color-light);
+      padding: 1.5rem;
+      border-radius: var(--border-radius);
+      box-shadow: 0 4px 25px var(--shadow-color);
+      transition: transform var(--transition-speed), box-shadow var(--transition-speed);
+      border: 1px solid var(--border-color);
+      display: flex; flex-direction: column;
+    }
+    .stat-card:hover { transform: translateY(-5px); box-shadow: 0 8px 30px var(--shadow-color); }
+    .stat-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+    .stat-icon-wrapper {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; color: white;
+    }
+    .bg-primary { background: var(--primary-color); }
+    .bg-success { background: var(--secondary-color); }
+    .bg-warning { background: var(--warning-color); }
+    .bg-info { background: var(--info-color); }
+    
+    .stat-title { color: var(--text-color-light); font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-value { font-size: 20px; font-weight: 600; line-height: 1.2; margin-top: 4px; }
+    .stat-status { padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 500; align-self: flex-start; margin-top: auto; }
+    .status-active { background: #d5f4e6; color: #27ae60; }
+    .status-warning { background: #fef9e7; color: #f39c12; }
+    .status-expired { background: #fadbd8; color: #e74c3c; }
+    .status-pending { background: #d6eaf8; color: #3498db; }
+    .status-installment { background: #e8f5e8; color: #5d6d7e; }
+    .payment-status-section { margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--border-color); }
+    .payment-status-label { font-size: 11px; color: var(--text-color-light); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.25rem; }
+
+    .trainer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+    .trainer-card {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 1rem; background: var(--bg-color);
+      border-radius: 12px;
+      transition: all var(--transition-speed);
+    }
+    .trainer-card:hover { background: var(--primary-color-light); transform: translateX(5px); }
+    .trainer-avatar {
+      width: 45px; height: 45px; border-radius: 50%;
+      background: var(--text-color); color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 500;
+    }
+    .trainer-info { flex: 1; }
+    .trainer-name { font-weight: 600; font-size: 15px; }
+    .trainer-specialty { font-size: 13px; color: var(--text-color-light); }
+    .availability-badge { padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 600; text-transform: uppercase; }
+    .available { background: var(--secondary-color); color: white; }
+    .busy { background: var(--danger-color); color: white; }
+
+    .content-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; }
+    .section-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 1.5rem; padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .section-header h2 { margin-bottom: 0; font-size: 20px; }
+    .assigned-by { font-size: 13px; color: var(--text-color-light); margin-top: 1rem; font-style: italic; }
+    .plan-action-bar {
+        text-align: right; margin-top: 1.5rem; padding-top: 1.5rem;
+        border-top: 1px solid var(--border-color);
+    }
+    .mark-done-btn {
+        padding: 12px 24px; border: none; border-radius: 10px;
+        background: var(--secondary-color); color: white;
+        font-weight: 600; cursor: pointer; font-family: var(--font-family);
+        transition: all var(--transition-speed);
+    }
+    .mark-done-btn:hover { background: #229954; transform: translateY(-2px); }
+    .mark-done-btn:disabled { background: #95a5a6; cursor: not-allowed; }
+
+    .exercise-list, .meal-list { display: flex; flex-direction: column; gap: 1rem; }
+    .exercise-card, .meal-card {
+      background: var(--bg-color); padding: 1rem 1.5rem; border-radius: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      transition: background var(--transition-speed);
+      border-left: 4px solid transparent;
+    }
+    .exercise-card { border-left-color: var(--warning-color); }
+    .meal-card { border-left-color: var(--info-color); }
+    .exercise-card.done, .meal-card.done { background: var(--primary-color-light); opacity: 0.8; }
+    .exercise-name { font-weight: 600; }
+    .exercise-details, .meal-items { color: var(--text-color-light); font-size: 14px; }
+    .exercise-card.done .exercise-name { text-decoration: line-through; }
+    .meal-card.done .meal-time, .meal-card.done .meal-items { text-decoration: line-through; }
+    
+    .check-btn {
+      min-width: 28px; height: 28px;
+      border: 2px solid #ccc; border-radius: 50%;
+      background: white; cursor: pointer;
+      transition: all var(--transition-speed);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .check-btn.checked { background: var(--secondary-color); border-color: var(--secondary-color); }
+    .check-btn.checked::after {
+      content: '✓'; color: white; font-weight: bold;
+    }
+    .no-plan { text-align: center; padding: 2rem; color: var(--text-color-light); font-style: italic; }
+    .meal-info { flex: 1; padding-right: 1rem; }
+    .meal-time { font-weight: 600; color: var(--info-color); margin-bottom: 0.5rem; font-size: 13px; text-transform: uppercase; }
+    .calories {
+      display: inline-block; background: var(--text-color); color: white;
+      padding: 3px 8px; border-radius: 6px; font-size: 11px; margin-left: 0.5rem;
+    }
+    
+    .progress-chart-container { position: relative; height: 280px; width: 100%; }
+    .trainer-chat-list { display: flex; flex-direction: column; gap: 0.75rem; max-height: 300px; overflow-y: auto; }
+    .trainer-chat-card {
+        display: flex; align-items: center; gap: 1rem; padding: 0.75rem;
+        background: var(--bg-color); border-radius: 12px; cursor: pointer;
+        transition: all var(--transition-speed); position: relative;
+    }
+    .trainer-chat-card:hover { background: var(--primary-color-light); transform: translateX(5px); }
+    .unread-badge {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: var(--danger-color);
+        color: white;
+        border-radius: 50%;
+        font-size: 11px;
+        font-weight: bold;
+        padding: 4px 8px;
+        min-width: 24px;
+        text-align: center;
+        line-height: 1;
+    }
+
+
+    .chat-container {
+      position: fixed; bottom: 20px; right: 20px;
+      width: 370px; max-width: 90vw; height: 500px;
+      background: white; border-radius: var(--border-radius);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+      display: flex; flex-direction: column; z-index: 9999;
+      transform: scale(0.95) translateY(20px); opacity: 0;
+      visibility: hidden; transition: all var(--transition-speed) ease;
+    }
+    .chat-container.active { transform: scale(1) translateY(0); opacity: 1; visibility: visible; }
+    .chat-header {
+      background: var(--primary-color); color: white; padding: 1rem 1.5rem;
+      border-radius: var(--border-radius) var(--border-radius) 0 0;
+      font-weight: 600; display: flex; justify-content: space-between;
+      align-items: center; cursor: default; 
+    }
+    .chat-close-btn { background: none; border: none; color: white; font-size: 24px; cursor: pointer; line-height: 1; opacity: 0.8; }
+    .chat-close-btn:hover { opacity: 1; }
+    .chat-messages {
+      flex: 1; padding: 1rem; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 1rem;
+      background-color: var(--bg-color);
+    }
+    .message-wrapper { display: flex; max-width: 85%; align-items: flex-end; gap: 8px; }
+    .message-wrapper.sent { align-self: flex-end; flex-direction: row-reverse; }
+    .message-wrapper.received { align-self: flex-start; }
+    .message {
+      padding: 0.75rem 1rem; border-radius: 18px; line-height: 1.4;
+      font-size: 14px; position: relative;
+    }
+    .message.sent { background: var(--primary-color); color: white; border-bottom-right-radius: 4px; }
+    .message.received { background: var(--bg-color-light); color: var(--text-color); border-bottom-left-radius: 4px; }
+    .message-time { font-size: 11px; color: var(--text-color-light); margin-top: 4px; text-align: right; }
+    .message.sent .message-time { color: rgba(255,255,255,0.7); }
+    .delete-msg-btn {
+      background: none; border: none; color: #95a5a6; cursor: pointer;
+      font-size: 16px; opacity: 0; transition: opacity var(--transition-speed);
+    }
+    .message-wrapper:hover .delete-msg-btn { opacity: 1; }
+    .chat-input-form {
+      display: flex; padding: 1rem; border-top: 1px solid var(--border-color);
+      background: var(--bg-color-light);
+    }
+    .chat-input-form input {
+      flex: 1; border: 1px solid var(--border-color); padding: 12px;
+      border-radius: 10px; font-size: 14px; outline: none;
+      font-family: var(--font-family); transition: border-color var(--transition-speed);
+    }
+    .chat-input-form input:focus { border-color: var(--primary-color); }
+    .chat-input-form button {
+      border: none; background: var(--primary-color); color: white; font-weight: 600;
+      padding: 0 1.5rem; border-radius: 10px; cursor: pointer;
+      transition: background var(--transition-speed); margin-left: 0.5rem;
+    }
+    .chat-input-form button:hover { background: var(--primary-color-dark); }
+    
+    .confirm-modal-overlay {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.5); display: none;
+        justify-content: center; align-items: center; z-index: 10000;
+    }
+    .confirm-modal {
+        background: white; padding: 2rem; border-radius: var(--border-radius);
+        text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        max-width: 400px;
+    }
+    .confirm-modal p { margin-bottom: 1.5rem; font-size: 16px; color: var(--text-color); }
+    .confirm-modal-actions button {
+        padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer;
+        margin: 0 0.5rem; font-weight: 600; font-family: var(--font-family);
+        transition: transform var(--transition-speed);
+    }
+    .confirm-modal-actions button:hover { transform: scale(1.05); }
+    .confirm-btn-yes { background: var(--danger-color); color: white; }
+    .confirm-btn-no { background: var(--border-color); color: var(--text-color); }
+
+    @media (max-width: 992px) {
+      .content-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .stats-grid, .trainer-grid { grid-template-columns: 1fr; }
+      .container { padding: 0 1rem; margin-top: 1rem; }
+      .header-content { padding: 1rem; }
+      .logo { font-size: 22px; }
+      .section-title { font-size: 20px; }
+      .crowd-info { grid-template-columns: 1fr; gap: 0.5rem; }
+      .card, .stat-card { padding: 1.5rem; }
+      .chat-container {
+          bottom: 0; right: 0; left: 0; top: 0; width: 100%; height: 100%;
+          max-width: 100vw; border-radius: 0;
+          transform: none !important;
+      }
+      .chat-header { cursor: default; }
+    }
+  </style>
+</head>
+<body>
+  <div class="loader-container" id="loader">
+    <div class="loader"></div>
+  </div>
+
+  <div class="offline-indicator" id="offlineIndicator" style="display: none;">
+    <i class="fas fa-wifi-slash"></i> You're offline. Some features might be unavailable.
+  </div>
+
+  <header class="header">
+    <div class="header-content">
+      <div class="logo">FitFlow</div>
+      <div class="user-info">
+        <div style="text-align: right; display: none;">
+          <div style="font-weight: 600; font-size: 14px;" id="headerUserName">Loading...</div>
+          <div style="font-size: 12px; color: #7f8c8d;" id="headerMemberId">Member ID: Loading...</div>
+        </div>
+        <div class="user-avatar" id="userAvatar" onclick="toggleProfileDropdown()">--</div>
+
+        <div class="profile-dropdown" id="profileDropdown">
+          <div class="profile-header">
+            <div class="profile-avatar-large" id="profileAvatarLarge">--</div>
+            <div class="profile-name" id="profileFullName">Loading...</div>
+            <div class="profile-id" id="profileMemberId">Member ID: Loading...</div>
+          </div>
+
+          <div class="profile-details">
+            <div class="profile-detail-item">
+              <span class="profile-label">First Name</span>
+              <span class="profile-value" id="loggedUserFName">Loading...</span>
+            </div>
+            <div class="profile-detail-item">
+              <span class="profile-label">Last Name</span>
+              <span class="profile-value" id="loggedUserLName">Loading...</span>
+            </div>
+            <div class="profile-detail-item">
+              <span class="profile-label">Email</span>
+              <span class="profile-value" id="loggedUserEmail">Loading...</span>
+            </div>
+            <div class="profile-detail-item">
+              <span class="profile-label">Phone</span>
+              <span class="profile-value" id="loggedUserPhone">Not provided</span>
+            </div>
+            <div class="profile-detail-item">
+              <span class="profile-label">Membership</span>
+              <span class="profile-value" id="loggedUserMembership">Loading...</span>
+            </div>
+            <div class="profile-detail-item">
+              <span class="profile-label">Join Date</span>
+              <span class="profile-value" id="loggedUserJoinDate">Loading...</span>
+            </div>
+          </div>
+
+          <div class="profile-actions">
+            <button class="profile-btn edit" onclick="editProfile()">Edit Profile</button>
+            <button class="profile-btn logout" onclick="handleLogout()">Logout</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="card crowd-section">
+      <div class="crowd-header">
+        <h2 class="section-title"><i class="fas fa-dumbbell"></i> Live Gym Status</h2>
+        <span class="section-meta" id="lastUpdated">Loading...</span>
+      </div>
+
+      <div class="crowd-meter">
+        <div class="crowd-fill" id="crowdFill" style="width: 0%;">
+          <span class="crowd-percentage" id="crowdPercentage">0%</span>
+        </div>
+      </div>
+
+      <div class="crowd-info">
+        <div>
+          <span class="crowd-stat-value" id="currentCount">0</span>
+          <span class="crowd-stat-label">Current Members</span>
+        </div>
+        <div>
+          <span class="crowd-stat-value" id="maxCapacity">0</span>
+          <span class="crowd-stat-label">Max Capacity</span>
+        </div>
+        <div>
+          <span class="crowd-stat-value" id="crowdLevel" style="color: #7f8c8d;">Loading</span>
+          <span class="crowd-stat-label">Crowd Level</span>
+        </div>
+      </div>
+
+      <div class="crowd-status" id="crowdStatusContainer">
+        <span class="status-icon" id="statusIcon">⏳</span>
+        <span class="status-text" id="statusText">Loading crowd information...</span>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-icon-wrapper bg-primary"><i class="fas fa-id-card-alt"></i></div>
+            <div>
+                <div class="stat-title">MEMBERSHIP STATUS</div>
+                <div class="stat-value" id="membershipType">Loading...</div>
+            </div>
+        </div>
+        <span class="stat-status status-active" id="membershipStatus">Loading...</span>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-icon-wrapper bg-success"><i class="fas fa-calendar-check"></i></div>
+            <div>
+                <div class="stat-title">DAYS ACTIVE</div>
+                <div class="stat-value" id="daysActive">0</div>
+            </div>
+        </div>
+        <span class="stat-status status-active">Member since <span id="memberSince"></span></span>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-icon-wrapper bg-warning"><i class="fas fa-hourglass-end"></i></div>
+            <div>
+                <div class="stat-title">MEMBERSHIP EXPIRY</div>
+                <div class="stat-value" id="membershipExpiry">Loading...</div>
+            </div>
+        </div>
+        <span class="stat-status" id="expiryStatus">Loading...</span>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-icon-wrapper bg-info"><i class="fas fa-bullseye"></i></div>
+            <div>
+                <div class="stat-title">TODAY'S PLAN PROGRESS</div>
+                <div class="stat-value"><span id="planCompletionRate">0%</span> Complete</div>
+            </div>
+        </div>
+        <span class="stat-status status-warning" id="pendingPlanItems">Loading...</span>
+      </div>
+    </div>
+
+    <div class="card trainer-section">
+      <div class="section-header" style="border: none; padding-bottom: 0;">
+        <h2 class="section-title" style="margin-bottom: 1rem;"><i class="fas fa-users"></i> Trainer Availability</h2>
+      </div>
+      <div class="trainer-grid" id="trainerGrid">
+        <p>Loading trainer availability...</p>
+      </div>
+    </div>
+
+    <div class="content-grid">
+      <div>
+        <div class="card workout-section">
+          <div class="section-header">
+            <h2 class="section-title" style="margin: 0;"><i class="fas fa-clipboard-list"></i> Today's Workout</h2>
+            <span class="section-meta" id="workoutNameDisplay">No Workout Assigned</span>
+          </div>
+          <div class="exercise-list" id="workoutPlanContent">
+            <div class="no-plan">No workout plan has been assigned yet.</div>
+          </div>
+          <div class="assigned-by" id="workoutAssignedBy"></div>
+          <div class="plan-action-bar" id="workoutActionBar" style="display: none;">
+              <button class="mark-done-btn" id="markWorkoutDoneBtn" onclick="markDoneForToday('workout')">Mark Workout as Done</button>
+          </div>
+        </div>
+
+        <div class="card diet-section" style="margin-top: 2rem;">
+          <div class="section-header">
+            <h2 class="section-title" style="margin: 0;"><i class="fas fa-utensils"></i> Today's Diet Plan</h2>
+            <span class="section-meta" id="dietGoalDisplay">No Diet Assigned</span>
+          </div>
+          <div class="meal-list" id="dietPlanContent">
+            <div class="no-plan">No diet plan has been assigned yet.</div>
+          </div>
+          <div class="assigned-by" id="dietAssignedBy"></div>
+          <div class="plan-action-bar" id="dietActionBar" style="display: none;">
+              <button class="mark-done-btn" id="markDietDoneBtn" onclick="markDoneForToday('diet')">Mark Diet as Done</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card side-section">
+          <div class="section-header">
+            <h2 class="section-title" style="margin: 0;"><i class="fas fa-chart-line"></i> Weekly Progress</h2>
+          </div>
+          <div class="progress-chart-container">
+            <canvas id="weeklyProgressChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card side-section" style="margin-top: 2rem;">
+            <div class="section-header">
+                <h2 class="section-title" style="margin: 0;"><i class="fas fa-comments"></i> Chat with Trainers</h2>
+            </div>
+            <div class="trainer-chat-list" id="trainerChatList">
+                <p>Loading trainers...</p>
+            </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-container" id="chatContainer">
+    <div class="chat-header" id="chatHeader">
+        <span id="chatTrainerName">Trainer Name</span>
+        <button class="chat-close-btn" onclick="closeChatBox()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <form class="chat-input-form" onsubmit="event.preventDefault(); sendMessage();">
+        <input type="text" id="chatMessageInput" placeholder="Type a message...">
+        <button type="submit"><i class="fas fa-paper-plane"></i></button>
+    </form>
+  </div>
+  
+  <div class="confirm-modal-overlay" id="confirmModalOverlay">
+      <div class="confirm-modal">
+          <p id="confirmModalText">Are you sure you want to delete this message?</p>
+          <div class="confirm-modal-actions">
+              <button class="confirm-btn-no" id="confirmBtnNo">Cancel</button>
+              <button class="confirm-btn-yes" id="confirmBtnYes">Delete</button>
+          </div>
+      </div>
+  </div>
+
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
+    import { getFirestore, getDoc, doc, onSnapshot, collection, query, orderBy, limit, updateDoc, setDoc, addDoc, serverTimestamp, deleteDoc, increment } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB4Ry5uBQBlw7JxWQ7nMVwB1QCor0MMCBY",
+      authDomain: "fit-flow-80f47.firebaseapp.com",
+      projectId: "fit-flow-80f47",
+      storageBucket: "fit-flow-80f47.firebasestorage.app",
+      messagingSenderId: "287493119087",
+      appId: "1:287493119087:web:0c4b47aa5ff7de4bcf019a"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth();
+    const db = getFirestore();
+
+    let currentUserId = null;
+    let latestPlan = null;
+    let progressChartInstance = null;
+    let todayProgressLocked = { workout: false, diet: false };
+    let currentChatId = null;
+    let currentChatUnsubscribe = null;
+    let currentChatRecipientId = null;
+    let allTrainers = [];
+    let trainerUnreadCounts = {};
+    let chatListeners = [];
+
+
+    const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+    function generateMemberId(userId) {
+      const year = new Date().getFullYear();
+      const shortId = userId.substring(0, 6).toUpperCase();
+      return `FF${year}${shortId}`;
+    }
+
+    function calculateDaysSince(timestamp) {
+      if (!timestamp) return 0;
+      const joinDate = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+      const today = new Date();
+      const diffTime = Math.abs(today - joinDate);
+      return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    }
+
+    function formatDate(timestamp) {
+      if (!timestamp) return 'Recently';
+      const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+      return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    function formatTime(timestamp) {
+        if (!timestamp) return '';
+        const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+        return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+    }
+
+    function getMembershipExpiryInfo(userData) {
+      const membershipEndDate = userData.membershipEndDate?.toDate ? userData.membershipEndDate.toDate() : null;
+      if (membershipEndDate) return calculateExpiryStatus(membershipEndDate);
+      
+      const joinDate = userData.joinDate?.toDate ? userData.joinDate.toDate() : new Date();
+      const duration = userData.membershipDuration || 1;
+      const calculatedEndDate = new Date(joinDate);
+      calculatedEndDate.setMonth(calculatedEndDate.getMonth() + duration);
+      return calculateExpiryStatus(calculatedEndDate);
+    }
+
+    function calculateExpiryStatus(endDate) {
+      const today = new Date();
+      const diffTime = endDate - today;
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      let status, statusClass, message;
+      if (diffDays < 0) {
+        status = 'Expired'; statusClass = 'status-expired'; message = `${Math.abs(diffDays)} days ago`;
+      } else if (diffDays <= 7) {
+        status = 'Expiring Soon'; statusClass = 'status-warning'; message = `${diffDays} days left`;
+      } else {
+        status = 'Active'; statusClass = 'status-active'; message = `${diffDays} days left`;
+      }
+      return { status, statusClass, message, formattedDate: formatDate(endDate) };
+    }
+    
+    function getTimeAgo(timestamp) {
+      if (!timestamp) return 'Never updated';
+      const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+      const now = new Date();
+      const diffMs = now - date;
+      const diffMins = Math.floor(diffMs / 60000);
+      if (diffMins < 1) return 'Just now';
+      if (diffMins < 60) return `Updated ${diffMins} min ago`;
+      return `Updated ${Math.floor(diffMins / 60)} hour ago`;
+    }
+
+    function setupCrowdListener() {
+      onSnapshot(doc(db, "gym_status", "current_crowd"), (docSnapshot) => {
+        const crowdData = docSnapshot.exists() ? docSnapshot.data() : { currentCapacity: 0, maxCapacity: 120, occupancyRate: 0, lastUpdated: null };
+        updateCrowdUI(crowdData);
+      }, () => showOfflineState());
+    }
+
+    function updateCrowdUI(crowdData) {
+      const { currentCapacity = 0, maxCapacity = 120, occupancyRate = 0, lastUpdated } = crowdData;
+      document.getElementById('offlineIndicator').style.display = 'none';
+      document.getElementById('currentCount').textContent = currentCapacity;
+      document.getElementById('maxCapacity').textContent = maxCapacity;
+      document.getElementById('crowdPercentage').textContent = `${occupancyRate}%`;
+      const crowdFill = document.getElementById('crowdFill');
+      crowdFill.style.width = `${occupancyRate}%`;
+      const crowdLevelEl = document.getElementById('crowdLevel');
+      const statusIcon = document.getElementById('statusIcon');
+      const statusText = document.getElementById('statusText');
+      const crowdStatusContainer = document.getElementById('crowdStatusContainer');
+      let crowdLevel, statusMessage, bgColor, textColor, icon, gradient;
+      if (occupancyRate < 30) {
+        crowdLevel = 'Low'; statusMessage = 'Great time to workout! The gym is quiet.';
+        bgColor = '#d5f4e6'; textColor = '#27ae60'; icon = '✅'; gradient = 'linear-gradient(45deg, #27ae60, #58d68d)';
+      } else if (occupancyRate < 60) {
+        crowdLevel = 'Medium'; statusMessage = 'Moderate crowd. Good time for focused workouts.';
+        bgColor = '#fef9e7'; textColor = '#f39c12'; icon = '⚠️'; gradient = 'linear-gradient(45deg, #f39c12, #f5b041)';
+      } else {
+        crowdLevel = 'High'; statusMessage = 'It\'s busy! Expect some wait times for equipment.';
+        bgColor = '#fadbd8'; textColor = '#e74c3c'; icon = '🔴'; gradient = 'linear-gradient(45deg, #e74c3c, #ec7063)';
+      }
+      crowdLevelEl.textContent = crowdLevel; crowdLevelEl.style.color = textColor;
+      statusIcon.textContent = icon; statusText.textContent = statusMessage;
+      statusText.style.color = textColor; crowdStatusContainer.style.backgroundColor = bgColor;
+      crowdFill.style.backgroundImage = gradient;
+      document.getElementById('lastUpdated').textContent = getTimeAgo(lastUpdated);
+    }
+
+    function showOfflineState() {
+      document.getElementById('offlineIndicator').style.display = 'block';
+      document.getElementById('lastUpdated').textContent = 'Connection lost';
+    }
+
+    function updateProfileUI(userData, userId) {
+      const firstName = userData.firstName || 'User';
+      const lastName = userData.lastName || '';
+      const email = userData.email || 'No email';
+      const phone = userData.phone || 'Not provided';
+      const joinDate = userData.joinDate || new Date();
+      const memberId = userData.memberId || generateMemberId(userId);
+      const membershipType = userData.membershipType || 'Basic';
+      const expiryInfo = getMembershipExpiryInfo(userData);
+      const fullName = `${firstName} ${lastName}`.trim();
+      document.getElementById('loggedUserFName').textContent = firstName;
+      document.getElementById('loggedUserLName').textContent = lastName;
+      document.getElementById('loggedUserEmail').textContent = email;
+      document.getElementById('loggedUserPhone').textContent = phone;
+      document.getElementById('loggedUserMembership').textContent = membershipType;
+      document.getElementById('loggedUserJoinDate').textContent = formatDate(joinDate);
+      document.getElementById('headerMemberId').textContent = `ID: ${memberId}`;
+      document.getElementById('profileFullName').textContent = fullName;
+      document.getElementById('profileMemberId').textContent = `Member ID: ${memberId}`;
+      const initials = (firstName[0] || '') + (lastName[0] || '');
+      document.getElementById('userAvatar').textContent = initials;
+      document.getElementById('profileAvatarLarge').textContent = initials;
+      document.getElementById('membershipType').textContent = membershipType;
+      document.getElementById('membershipStatus').textContent = expiryInfo.status;
+      document.getElementById('membershipStatus').className = `stat-status ${expiryInfo.statusClass}`;
+      document.getElementById('membershipExpiry').textContent = expiryInfo.formattedDate;
+      document.getElementById('expiryStatus').textContent = expiryInfo.message;
+      document.getElementById('expiryStatus').className = `stat-status ${expiryInfo.statusClass}`;
+      document.getElementById('daysActive').textContent = calculateDaysSince(joinDate);
+      document.getElementById('memberSince').textContent = formatDate(joinDate);
+      document.getElementById('loader').style.display = 'none';
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        currentUserId = user.uid;
+        getDoc(doc(db, "members", user.uid)).then((docSnap) => {
+          const userData = docSnap.exists() ? docSnap.data() : { email: user.email };
+          updateProfileUI(userData, user.uid);
+          setupCrowdListener();
+          setupTrainerAvailabilityListener();
+          setupTrainersForChatListener();
+          setupPlanListener(user.uid);
+          setupProgressTrackerListener(user.uid);
+        }).catch(() => showOfflineState());
+      } else { window.location.href = 'index.html'; }
+    });
+
+    window.addEventListener('online', () => document.getElementById('offlineIndicator').style.display = 'none');
+    window.addEventListener('offline', showOfflineState);
+    window.handleLogout = () => { signOut(auth).then(() => window.location.href = 'index.html'); };
+    window.toggleProfileDropdown = () => document.getElementById('profileDropdown').classList.toggle('active');
+    document.addEventListener('click', (e) => {
+      const dropdown = document.getElementById('profileDropdown');
+      if (!dropdown.contains(e.target) && !document.getElementById('userAvatar').contains(e.target)) {
+        dropdown.classList.remove('active');
+      }
+    });
+    window.editProfile = () => alert('Edit profile functionality coming soon!');
+
+    function setupPlanListener(userId) {
+      const q = query(collection(db, "members", userId, "assigned_plans"), orderBy("assignedDate", "desc"), limit(1));
+      onSnapshot(q, (snapshot) => {
+        latestPlan = snapshot.empty ? null : { id: snapshot.docs[0].id, ...snapshot.docs[0].data() };
+        updatePlanUI(latestPlan);
+      }, (error) => console.error("Plan listener error:", error));
+    }
+
+    function updatePlanUI(plan) {
+        const workoutContent = document.getElementById('workoutPlanContent');
+        const dietContent = document.getElementById('dietPlanContent');
+        const workoutActionBar = document.getElementById('workoutActionBar');
+        const dietActionBar = document.getElementById('dietActionBar');
+        workoutContent.innerHTML = '<div class="no-plan">No workout plan assigned.</div>';
+        dietContent.innerHTML = '<div class="no-plan">No diet plan assigned.</div>';
+        workoutActionBar.style.display = 'none';
+        dietActionBar.style.display = 'none';
+        
+        if (!plan) {
+            updatePlanStatusCard({});
+            return;
+        }
+
+        const assignedByText = `Assigned by ${plan.assignedByName || 'Trainer'} on ${formatDate(plan.assignedDate)}`;
+        
+        if (plan.workout?.exercises?.length > 0) {
+            document.getElementById('workoutNameDisplay').textContent = plan.workout.name || 'Custom Workout';
+            document.getElementById('workoutAssignedBy').innerHTML = assignedByText;
+            workoutActionBar.style.display = 'block';
+            workoutContent.innerHTML = plan.workout.exercises.map((item, index) => `
+                <div class="exercise-card ${item.done ? 'done' : ''}" data-index="${index}">
+                    <div>
+                        <div class="exercise-name">${item.name}</div>
+                        <div class="exercise-details">${item.details} • ${item.weight}</div>
+                    </div>
+                    <button class="check-btn ${item.done ? 'checked' : ''}"
+                            onclick="markPlanItemDone('${plan.id}', 'workout', ${index}, ${item.done || false})"
+                            ${todayProgressLocked.workout ? 'disabled' : ''}></button>
+                </div>`).join('');
+        }
+        
+        if (plan.diet?.meals?.length > 0) {
+            document.getElementById('dietGoalDisplay').textContent = plan.diet.goal || 'No Calorie Target';
+            document.getElementById('dietAssignedBy').innerHTML = assignedByText;
+            dietActionBar.style.display = 'block';
+            dietContent.innerHTML = plan.diet.meals.map((item, index) => `
+                <div class="meal-card ${item.done ? 'done' : ''}" data-index="${index}">
+                    <div class="meal-info">
+                        <div class="meal-time">${item.meal} - ${item.time}</div>
+                        <div class="meal-items">${item.items} ${item.calories ? `<span class="calories">${item.calories}</span>` : ''}</div>
+                    </div>
+                    <button class="check-btn ${item.done ? 'checked' : ''}"
+                            onclick="markPlanItemDone('${plan.id}', 'diet', ${index}, ${item.done || false})"
+                            ${todayProgressLocked.diet ? 'disabled' : ''}></button>
+                </div>`).join('');
+        }
+        
+        updatePlanStatusCard(plan);
+        document.getElementById('markWorkoutDoneBtn').disabled = todayProgressLocked.workout;
+        document.getElementById('markDietDoneBtn').disabled = todayProgressLocked.diet;
+    }
+
+    window.markPlanItemDone = async function(planId, planType, index, isCurrentlyDone) {
+        if (!currentUserId || !latestPlan || latestPlan.id !== planId || todayProgressLocked[planType]) return;
+        const updatedPlan = JSON.parse(JSON.stringify(latestPlan));
+        const items = planType === 'workout' ? updatedPlan.workout.exercises : updatedPlan.diet.meals;
+        items[index].done = !isCurrentlyDone;
+        const updateField = planType === 'workout' ? 'workout.exercises' : 'diet.meals';
+        try {
+            await updateDoc(doc(db, "members", currentUserId, "assigned_plans", planId), { [updateField]: items });
+            logDailyProgress(planType, items);
+        } catch (error) { console.error("Error updating item:", error); }
+    }
+
+    function updatePlanStatusCard(plan) {
+        const wItems = plan.workout?.exercises || [];
+        const dItems = plan.diet?.meals || [];
+        const total = wItems.length + dItems.length;
+        const completed = wItems.filter(e => e.done).length + dItems.filter(m => m.done).length;
+        const rate = total > 0 ? Math.round((completed / total) * 100) : 0;
+        const pending = total - completed;
+        document.getElementById('planCompletionRate').textContent = `${rate}%`;
+        const pendingEl = document.getElementById('pendingPlanItems');
+        pendingEl.textContent = total === 0 ? 'No plan assigned' : `${pending} items pending`;
+        pendingEl.className = 'stat-status ' + (total > 0 && pending === 0 ? 'status-active' : 'status-warning');
+    }
+
+    async function logDailyProgress(planType, items) {
+        if (!currentUserId || todayProgressLocked[planType]) return;
+        const todayKey = new Date().toISOString().split('T')[0];
+        const total = items.length;
+        const completed = items.filter(item => item.done).length;
+        const rate = total > 0 ? Math.round((completed / total) * 100) : 0;
+        const progressUpdate = {};
+        progressUpdate[`progress_tracker.${todayKey}.${planType}_total`] = total;
+        progressUpdate[`progress_tracker.${todayKey}.${planType}_completed`] = completed;
+        progressUpdate[`progress_tracker.${todayKey}.${planType}_rate`] = rate;
+        await updateDoc(doc(db, "members", currentUserId), progressUpdate);
+    }
+    
+    window.markDoneForToday = async function(planType) {
+        if (!currentUserId || !latestPlan || todayProgressLocked[planType]) return;
+        const items = planType === 'workout' ? latestPlan.workout?.exercises : latestPlan.diet?.meals;
+        if (!items) return;
+        
+        await logDailyProgress(planType, items);
+        const todayKey = new Date().toISOString().split('T')[0];
+        const lockField = planType === 'workout' ? 'workout_locked' : 'diet_locked';
+        await updateDoc(doc(db, "members", currentUserId), { [`progress_tracker.${todayKey}.${lockField}`]: true });
+        
+        todayProgressLocked[planType] = true;
+        updatePlanUI(latestPlan);
+    }
+
+    function setupProgressTrackerListener(userId) {
+        onSnapshot(doc(db, "members", userId), (docSnap) => {
+            if (docSnap.exists()) {
+                const trackerData = docSnap.data().progress_tracker || {};
+                const todayKey = new Date().toISOString().split('T')[0];
+                const todayData = trackerData[todayKey] || {};
+                todayProgressLocked.workout = todayData.workout_locked === true;
+                todayProgressLocked.diet = todayData.diet_locked === true;
+                if (latestPlan) updatePlanUI(latestPlan);
+                renderProgressChart(getProgressChartData(trackerData));
+            }
+        });
+    }
+
+    function getProgressChartData(tracker) {
+        const labels = [];
+        const data = [];
+        for (let i = 6; i >= 0; i--) {
+            const date = new Date();
+            date.setDate(date.getDate() - i);
+            const dateKey = date.toISOString().split('T')[0];
+            labels.push(DAY_LABELS[date.getDay()]);
+            const dayData = tracker[dateKey];
+            let rate = 0;
+            if (dayData) {
+                const total = (dayData.workout_total || 0) + (dayData.diet_total || 0);
+                const completed = (dayData.workout_completed || 0) + (dayData.diet_completed || 0);
+                if (total > 0) rate = Math.round((completed / total) * 100);
+            }
+            data.push(rate);
+        }
+        return { labels, data };
+    }
+
+    function renderProgressChart({ labels, data }) {
+        const ctx = document.getElementById('weeklyProgressChart').getContext('2d');
+        if (progressChartInstance) {
+            progressChartInstance.data.labels = labels;
+            progressChartInstance.data.datasets[0].data = data;
+            progressChartInstance.update();
+            return;
+        }
+        progressChartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels,
+                datasets: [{
+                    label: 'Completion %',
+                    data,
+                    backgroundColor: 'rgba(106, 90, 249, 0.8)',
+                    borderColor: 'rgba(106, 90, 249, 1)',
+                    borderWidth: 1,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true, max: 100, title: { display: true, text: 'Completion (%)' } }, x: { grid: { display: false } } },
+                plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => `${c.dataset.label || ''}: ${c.parsed.y}%` } } }
+            }
+        });
+    }
+
+    function setupTrainerAvailabilityListener() {
+        onSnapshot(collection(db, 'trainers'), (trainerSnapshot) => {
+            const trainers = trainerSnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+            const today = new Date().toISOString().split('T')[0];
+            onSnapshot(collection(db, 'trainer_checkins'), (checkinSnapshot) => {
+                const checkins = {};
+                checkinSnapshot.forEach(d => { if (d.data().date === today) checkins[d.data().trainerId] = d.data(); });
+                updateTrainerAvailability(trainers, checkins);
+            });
+            allTrainers = trainers;
+            renderChatList();
+        });
+    }
+
+    function updateTrainerAvailability(trainers, checkins) {
+        const grid = document.getElementById('trainerGrid');
+        grid.innerHTML = '';
+        const checkedInTrainers = trainers.filter(t => checkins[t.id] && checkins[t.id].status !== 'checked-out');
+        if (checkedInTrainers.length === 0) {
+            grid.innerHTML = '<p>No trainers are checked in right now.</p>';
+            return;
+        }
+        checkedInTrainers.forEach(trainer => {
+            const checkin = checkins[trainer.id];
+            const isAvailable = checkin.status === 'available';
+            const initials = (trainer.firstName[0] || '') + (trainer.lastName[0] || '');
+            grid.innerHTML += `
+                <div class="trainer-card">
+                    <div class="trainer-avatar">${initials}</div>
+                    <div class="trainer-info">
+                        <div class="trainer-name">${trainer.firstName} ${trainer.lastName}</div>
+                        <div class="trainer-specialty">${trainer.specialty || 'General Trainer'}</div>
+                    </div>
+                    <span class="availability-badge ${isAvailable ? 'available' : 'busy'}">${isAvailable ? 'Available' : 'Busy'}</span>
+                </div>`;
+        });
+    }
+
+    function setupTrainersForChatListener() {
+        const trainerUnsubscribe = onSnapshot(collection(db, 'trainers'), (snapshot) => {
+            allTrainers = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+            
+            chatListeners.forEach(unsubscribe => unsubscribe());
+            chatListeners = [];
+            trainerUnreadCounts = {};
+
+            if (!currentUserId) return;
+
+            allTrainers.forEach(trainer => {
+                const chatId = [currentUserId, trainer.id].sort().join('_');
+                const chatDocRef = doc(db, 'chats', chatId);
+                
+                const unsubscribe = onSnapshot(chatDocRef, (chatDocSnap) => {
+                    const unreadCount = chatDocSnap.data()?.[`unreadCount_${currentUserId}`] || 0;
+                    trainerUnreadCounts[trainer.id] = unreadCount;
+                    renderChatList();
+                });
+                chatListeners.push(unsubscribe);
+            });
+
+            renderChatList();
+        });
+    }
+
+    function renderChatList() {
+        const list = document.getElementById('trainerChatList');
+        list.innerHTML = '';
+        if (allTrainers.length === 0) { 
+            list.innerHTML = '<p>No trainers available to chat.</p>'; 
+            return; 
+        }
+        allTrainers.forEach(trainer => {
+            const fullName = `${trainer.firstName} ${trainer.lastName}`;
+            const initials = (trainer.firstName[0] || 'T') + (trainer.lastName[0] || '');
+            const unreadCount = trainerUnreadCounts[trainer.id] || 0;
+
+            const card = document.createElement('div');
+            card.className = 'trainer-chat-card';
+            card.onclick = () => showChatBox(trainer.id, fullName);
+            card.innerHTML = `
+                <div class="trainer-avatar">${initials}</div>
+                <div class="trainer-info">
+                    <div class="trainer-name">${fullName}</div>
+                    <div class="trainer-specialty">${trainer.specialty || 'General Trainer'}</div>
+                </div>
+                ${unreadCount > 0 ? `<div class="unread-badge">${unreadCount}</div>` : ''}`;
+            list.appendChild(card);
+        });
+    }
+
+    window.showChatBox = async function(trainerId, trainerName) {
+        if (!currentUserId) return;
+        currentChatRecipientId = trainerId;
+        if (currentChatUnsubscribe) currentChatUnsubscribe();
+        document.getElementById('chatTrainerName').textContent = `Chat with ${trainerName}`;
+        document.getElementById('chatContainer').classList.add('active');
+        currentChatId = [currentUserId, trainerId].sort().join('_');
+        
+        if (trainerUnreadCounts[trainerId] > 0) {
+            await setDoc(doc(db, 'chats', currentChatId), {
+                [`unreadCount_${currentUserId}`]: 0
+            }, { merge: true });
+        }
+
+        const q = query(collection(db, 'chats', currentChatId, 'messages'), orderBy('timestamp', 'asc'));
+        const messagesDiv = document.getElementById('chatMessages');
+        messagesDiv.innerHTML = '<p>Loading...</p>';
+        currentChatUnsubscribe = onSnapshot(q, (snapshot) => {
+            messagesDiv.innerHTML = snapshot.empty ? '<p style="text-align: center; color: #999;">Start the conversation!</p>' : '';
+            snapshot.forEach(msgDoc => {
+                const msg = msgDoc.data();
+                const isSent = msg.senderId === currentUserId;
+                messagesDiv.innerHTML += `
+                    <div class="message-wrapper ${isSent ? 'sent' : 'received'}">
+                        <div class="message ${isSent ? 'sent' : 'received'}">
+                            <div>${msg.text}</div>
+                            <div class="message-time">${formatTime(msg.timestamp)}</div>
+                        </div>
+                        ${isSent ? `<button class="delete-msg-btn" onclick="confirmDeleteMessage('${msgDoc.id}')"><i class="fas fa-trash-alt"></i></button>` : ''}
+                    </div>`;
+            });
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        });
+    }
+
+    window.closeChatBox = function() {
+        if (currentChatUnsubscribe) currentChatUnsubscribe();
+        currentChatId = null;
+        currentChatRecipientId = null;
+        document.getElementById('chatContainer').classList.remove('active');
+    }
+
+    window.sendMessage = async function() {
+        const input = document.getElementById('chatMessageInput');
+        const text = input.value.trim();
+        if (text === '' || !currentChatId || !currentChatRecipientId) return;
+        const messagePayload = { text, senderId: currentUserId, timestamp: serverTimestamp() };
+        try {
+            await addDoc(collection(db, 'chats', currentChatId, 'messages'), messagePayload);
+            await setDoc(doc(db, 'chats', currentChatId), {
+                participants: currentChatId.split('_'),
+                lastMessage: messagePayload,
+                [`unreadCount_${currentChatRecipientId}`]: increment(1)
+            }, { merge: true });
+            input.value = '';
+        } catch (error) { console.error("Send message error:", error); }
+    }
+
+    let messageToDeleteId = null;
+    const confirmModal = document.getElementById('confirmModalOverlay');
+    window.confirmDeleteMessage = (messageId) => {
+        messageToDeleteId = messageId;
+        confirmModal.style.display = 'flex';
+    };
+    document.getElementById('confirmBtnYes').onclick = async () => {
+        if (messageToDeleteId && currentChatId) {
+            await deleteDoc(doc(db, 'chats', currentChatId, 'messages', messageToDeleteId));
+        }
+        closeConfirmModal();
+    };
+    document.getElementById('confirmBtnNo').onclick = () => closeConfirmModal();
+    function closeConfirmModal() {
+        messageToDeleteId = null;
+        confirmModal.style.display = 'none';
+    }
+  </script>
+</body>
+</html>
